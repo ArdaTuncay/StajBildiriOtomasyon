@@ -27,7 +27,7 @@ from telegram import InlineKeyboardMarkup, LinkPreviewOptions
 from telegram.constants import ParseMode
 from telegram.error import BadRequest, Forbidden, NetworkError, RetryAfter, TelegramError
 
-from stajbot.bot.formatting import days_left, format_digest, format_item, format_reminder
+from stajbot.bot.formatting import days_left, esc, format_digest, format_item, format_reminder
 from stajbot.bot.keyboards import item_keyboard
 from stajbot.config import Settings
 from stajbot.db import Database, repo
@@ -171,11 +171,13 @@ class Notifier:
         return SendResult(SendStatus.RETRY_LATER)  # pragma: no cover
 
     async def send_admin_alert(self, text: str) -> bool:
+        """Düz metin uyarı. Metin kaçışlanır: hata mesajları URL ('&') ve '<' içerebilir;
+        kaçışlanmazsa Telegram "can't parse entities" ile reddeder ve uyarı kaybolur."""
         admin = self.settings.env.admin_chat_id
         if admin is None:
             log.warning("ADMIN_CHAT_ID yok, uyarı gönderilemedi: %s", text)
             return False
-        result = await self.send(admin, f"⚠️ {text}")
+        result = await self.send(admin, f"⚠️ {esc(text)}")
         return result.status is SendStatus.SENT
 
     # ---------------------------------------------------------- anlık mod

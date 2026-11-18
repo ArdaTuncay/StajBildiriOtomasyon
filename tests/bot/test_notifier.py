@@ -248,3 +248,11 @@ async def test_admin_alert_without_admin(fake_bot, db, settings):
 async def test_send_result_statuses(notifier, fake_bot):
     fake_bot.errors = [BadRequest("Chat not found")]
     assert (await notifier.send(5, "x")).status is SendStatus.BLOCKED
+
+
+async def test_admin_alert_escapes_error_text(notifier, fake_bot):
+    # Gerçek hata mesajları URL ('&') ve '<' içerir; kaçışlanmazsa Telegram reddeder
+    await notifier.send_admin_alert("lever: HttpStatusError: HTTP 404: https://x.com/?a=1&b=<2>")
+    text = fake_bot.sent[0]["text"]
+    assert "a=1&amp;b=&lt;2&gt;" in text
+    assert "&b" not in text and "<2>" not in text
