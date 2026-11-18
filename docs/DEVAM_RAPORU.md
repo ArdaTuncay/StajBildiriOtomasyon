@@ -14,12 +14,12 @@
 | **A2** ATS toplayıcıları | ✅ Bitti | Greenhouse ve Lever, 12 doğrulanmış şirket panosu |
 | **A1** Telegram botu | ✅ Bitti | Komutlar, butonlar, sihirbaz, bildirim gönderici, uygulama kurulumu (canlı deneme `.env` bekliyor) |
 | **A7** Zamanlayıcı, sağlık takibi, Docker | ✅ Bitti | **MVP hazır.** Oracle kurulumu ve ilk canlı deneme bekliyor |
-| A3 Türk ilan siteleri | 🟡 **Sıradaki iş** | Youthall → Kariyer.net → Toptalent → Anbean → Kariyer Kapısı |
-| A4 Etkinlik toplayıcıları | ⏳ Bekliyor | Kommunity, Meetup, GDG, Coderspace, Techcareer, Devpost |
+| **A3** Türk ilan siteleri | ✅ Bitti | Toptalent, Techcareer, Anbean Kampüs. Youthall ve Kariyer.net kullanılamıyor (bkz. §5) |
+| A4 Etkinlik toplayıcıları | 🟡 **Sıradaki iş** | Kommunity, Meetup, GDG, Coderspace, Techcareer, Devpost |
 | A5 Haber / RSS / Gmail | ⏳ Bekliyor | |
 | A8 Test ve kalite / CI | ⏳ Bekliyor | |
 
-**Kod durumu:** 331 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
+**Kod durumu:** 358 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
 
 ---
 
@@ -77,6 +77,13 @@ src/stajbot/
 Dockerfile, docker-compose.yml, .dockerignore, .gitattributes
 deploy/                       oracle-setup.sh (swap + Docker), update.sh, backup.sh
 docs/ORACLE_KURULUM.md        Oracle Always Free adım adım kurulum rehberi
+src/stajbot/collectors/jobboards/
+  __init__.py                 KULLANILMAYAN kaynakların gerekçeleri (Youthall, Kariyer.net, Kariyer Kapısı, Coderspace)
+  common.py                   JobBoardCollector (alert_on_empty=False), StructureError, parse_tr_date, trailing_id
+  toptalent.py                HTML; sayfa doluysa POST /Job/SearchJob ile sonraki sayfalar
+  techcareer.py               __NEXT_DATA__ JSON; ad "techcareer_jobs", kaynak "techcareer:jobs"
+  anbean.py                   HTML (anbeankampus.co); kapalı ilanlar atlanır, açık ilan olmayan sayfada durulur
+tests/fixtures/jobboards/     gerçek sayfa yapısından sadeleştirilmiş HTML'ler
 README.md
 tests/                        conftest (FakeClock, db, http, make_item), models, config, db,
                               collectors/(http, base, ats), pipeline/(normalize, location, classify, dedup, score, run),
@@ -194,12 +201,44 @@ raw_items = await collector.fetch()   # hata olursa istisna fırlatır (sağlık
   - selectolax, lxml ve rapidfuzz için aarch64 cp312 wheel'leri PyPI'da var (Ampere A1'de derleme gerekmez).
   - ⚠️ **İmaj henüz hiç derlenmedi**: geliştirme bilgisayarında Docker yok. İlk `docker compose up --build` sunucuda olacak.
 
+### ✅ A3'te yapılanlar (18 Kasım 2026)
+
+**Kaynak değerlendirmesi** (robots.txt + kullanım şartları, gerçek isteklerle):
+
+| Site | Sonuç | Gerekçe |
+|---|---|---|
+| Youthall | ❌ Kullanılmıyor | robots.txt izin veriyor, ama **Kullanıcı Sözleşmesi 14.4** "bot, kazıyıcı veya benzeri otomatik araçlarla veri toplamak" yasak diyor |
+| Kariyer.net | ❌ Kullanılmıyor | Otomatik istemcilere 403 dönüyor; şartlar sayfası bile okunamadı. Engeli aşmaya çalışılmadı |
+| Kariyer Kapısı | ❌ İlan yok | Alan adı `kariyerkapisi.gov.tr` (cbiko alt alan adı çözülmüyor). Staj → Ulusal Staj Programı; ilanlar e-Devlet girişi arkasında, dönem API'si 401 |
+| Coderspace | ➡️ A4 | Ayrı iş ilanı bölümü yok; hackathon, bootcamp, hiring challenge ve yetenek programı etkinlikleri var |
+| **Toptalent** | ✅ "gri" | Bot yasağı yok, genel telif maddesi var |
+| **Anbean Kampüs** | ✅ "gri" | Adres `anbeankampus.co` (anbean.com.tr oyun stüdyosu, anbean.co ajans). Geniş "verilerin kopyalanması/işlenmesi yasak" maddesi var |
+| **Techcareer** | ✅ temiz | Şartlarda kısıt yok; sitemap-jobs.xml yayımlıyor. İlanların bir kısmı Kariyer.net kaynaklı |
+
+**Kullanıcı kararı (gri siteler):** Kullanılacaklar, ama yalnızca başlık, şirket, şehir, tarih ve link alınacak.
+İlan açıklaması kopyalanmaz. Anbean'da yalnızca sitenin kategori etiketi ("Tür: Uzun Dönem Staj") açıklama alanına
+yazılıyor ki uzun dönem tespiti çalışsın.
+
+**Teknik notlar:**
+- **Sağlık takibi:** Üç toplayıcıda da "0 kayıt" alarmı kapalı (`JobBoardCollector.alert_on_empty = False`), çünkü yalnızca
+  açık staj ilanları dönüyor. Bunun yerine sayfa yapısı bozulursa `StructureError` fırlatılıyor → hata alarmı.
+  Örnekler: `#jobs` yok, `__NEXT_DATA__` yok, Anbean 1. sayfada hiç kart yok.
+- **Techcareer:** `page` > pageCount iken site 1. sayfayı döndürüyor; döngü pageCount'ta duruyor (test var).
+- **Canlı deneme (18 Kasım):** Toptalent 4 ilan, Techcareer 1 ilan, Anbean 0 açık ilan (21 kartın hepsi "Başvurular Tamamlandı").
+- ⚠️ **Gürültü riski:** Açıklama olmadığı için alanı belirsiz staj ilanları ("Future Hub Programı", "Application Lab
+  Intern") A6 kuralı gereği düşük güvenle staj sayılıyor ve ~59–64 puanla eşiği (50) geçiyor.
+  - İyileştirme fikri: Toptalent `DepartmentIds` filtresiyle (bkz. `/Job/JobsFilter`) yazılım departmanındaki
+    ilanları işaretlemek.
+  - Gerçek kullanımda gürültü görülürse ele alınacak.
+
 ### Sıradaki iş
 
-1. **Oracle kurulumu + ilk canlı deneme** (kullanıcı tarafı, `docs/ORACLE_KURULUM.md`). Kabul kriteri:
-   gerçek bildirim gelmesi; bir toplayıcıyı bozunca (ör. `companies.yaml`'a geçersiz slug) admin uyarısı gelmesi.
-2. **A3 Türk ilan siteleri:** Youthall → Kariyer.net → Toptalent → Anbean → Kariyer Kapısı. Her biri için önce
-   robots.txt / kullanım şartları kontrolü ve resmî API / RSS araması.
+1. **Oracle kurulumu + ilk canlı deneme** (kullanıcı tarafı, `docs/ORACLE_KURULUM.md`).
+2. **A4 Etkinlik toplayıcıları:** Kommunity, Meetup, GDG, Coderspace (etkinlikler), Techcareer (etkinlikler; config anahtarı
+   `techcareer`), Devpost. Aynı yöntem: önce robots.txt + şartlar, sonra veri politikası (bkz. A3 tablosu).
+3. **A5'e devredilenler:**
+   - **E-posta alarmı:** Youthall ve Kariyer.net. Bu bot için ayrı bir Gmail hesabıyla bültenlerine abone olunacak.
+   - **Haber:** Ulusal Staj Programı dönem duyuruları (RSS veya haber araması).
 
 ## 6. Senden gerekenler (ilk canlı denemeden önce)
 
