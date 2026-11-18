@@ -1,0 +1,27 @@
+# Gizli bilgiler
+.env
+*.token.json
+credentials*.json
+token*.json
+
+# Veritabanı ve çalışma verisi
+data/*.db
+data/*.db-*
+data/secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Editör / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

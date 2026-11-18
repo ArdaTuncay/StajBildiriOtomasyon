@@ -1,0 +1,48 @@
+# Uygulama ayarları. Gizli bilgi (token, şifre) buraya YAZILMAZ; onlar .env içinde durur.
+
+timezone: Europe/Istanbul
+
+# Yeni kullanıcılar için varsayılan tercihler (bottan /sehirler ile değiştirilebilir)
+default_cities: [İstanbul, Ankara, İzmir]
+default_include_remote: true
+score_threshold: 50
+
+http:
+  timeout_seconds: 20
+  min_interval_seconds: 2      # aynı siteye iki istek arası en az bekleme
+  max_attempts: 3              # ağ hatası / 429 / 5xx durumunda toplam deneme
+  backoff_base_seconds: 1
+  user_agent: "StajBot/0.1 (kisisel staj bildirim botu)"
+  respect_robots: true
+
+# Toplayıcılar. Anahtar = toplayıcının `name` değeri.
+# Bir toplayıcı yazılıp test edildikçe enabled: true yapılır.
+collectors:
+  # --- ATS / şirketler (A2) ---
+  # Şirket listesi: data/companies.yaml
+  greenhouse:      { enabled: true, interval_minutes: 180 }
+  # api.lever.co yavaş yanıt verebiliyor (pano başına dakikalar) → seyrek çalıştır
+  lever:
+    enabled: true
+    interval_minutes: 360
+    options: { max_concurrency: 3, company_timeout_seconds: 600 }
+  # SmartRecruiters: robots.txt API'yi engelliyor · Workable: slug doğrulanamadı (bkz. companies.yaml)
+
+  # --- Türk iş/kariyer platformları (A3) ---
+  youthall:        { enabled: false, interval_minutes: 120 }
+  kariyernet:      { enabled: false, interval_minutes: 120 }
+  toptalent:       { enabled: false, interval_minutes: 360 }
+  anbean:          { enabled: false, interval_minutes: 240 }
+  kariyerkapisi:   { enabled: false, interval_minutes: 720 }
+
+  # --- Etkinlikler (A4) ---
+  kommunity:       { enabled: false, interval_minutes: 360 }
+  meetup:          { enabled: false, interval_minutes: 360 }
+  coderspace:      { enabled: false, interval_minutes: 360 }
+  techcareer:      { enabled: false, interval_minutes: 360 }
+  gdg:             { enabled: false, interval_minutes: 720 }
+  devpost:         { enabled: false, interval_minutes: 720 }
+
+  # --- Haber / RSS / e-posta (A5) ---
+  rss:             { enabled: false, interval_minutes: 120 }
+  gmail_alerts:    { enabled: false, interval_minutes: 30 }
