@@ -17,9 +17,9 @@
 | **A3** Türk ilan siteleri | ✅ Bitti | Toptalent, Techcareer, Anbean Kampüs. Youthall ve Kariyer.net kullanılamıyor (bkz. §5) |
 | **A4** Etkinlik toplayıcıları | ✅ Bitti | Kommunity, GDG, Coderspace, Techcareer, MLH. Devpost kullanılamıyor, Meetup ertelendi (bkz. §5) |
 | **A5** Haber / RSS / Gmail | ✅ Bitti | 7 RSS akışı; Gmail alarmları IMAP ile (kullanıcının Gmail kurulumu bekliyor) | |
-| A8 Test ve kalite / CI | 🟡 **Sıradaki iş** | |
+| **A8** Test ve kalite / CI | ✅ Bitti | GitHub Actions yeşil (lint, test, Docker amd64 + arm64); haftalık canlı test |
 
-**Kod durumu:** 395 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
+**Kod durumu:** 400 test geçiyor (+11 canlı test, varsayılan kapalı). CI: GitHub Actions, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
 
 ---
 
@@ -98,6 +98,11 @@ src/stajbot/collectors/news/
   rss.py                      Feed, load_feeds, RSSCollector (max_age_days=30, bozuk akış turu düşürmez)
   email_parsers.py            SenderRule (linkedin/kariyernet/youthall/indeed), parse_alert_email; takip linki çözme
   gmail_alerts.py             IMAP (salt okunur, BODY.PEEK, son 3 gün); imap_factory/credentials enjekte edilebilir
+.github/workflows/ci.yml      push/PR: ruff format+check, pytest → Docker amd64 derle + imajda --check + compose config;
+                              main'e push'ta ek olarak arm64 (QEMU) derle + --check
+.github/workflows/live.yml    Pazartesi 06:00 UTC + elle: pytest -m live (etkin toplayıcılar gerçek sitelerde)
+tests/integration/            uçtan uca: sahte toplayıcı → Scheduler/Pipeline → DB → Notifier → sahte Telegram
+tests/live/                   her etkin toplayıcı için canlı duman testi (gmail_alerts hariç)
 docs/GMAIL_KURULUM.md         öğrenci dostu kurulum: ayrı hesap, 2FA, uygulama şifresi, filtreyle yönlendirme
 tests/fixtures/news/          RSS/Atom akışları + .eml alarm e-postaları (LinkedIn, Kariyer.net, Youthall, yönlendirilmiş)
 README.md
@@ -313,13 +318,41 @@ Diğer kararlar:
 - `keywords.yaml` negative: `kontrolor*`, `giris sinavi` eklendi. Neden: "Stajyer Hazine Kontrolörlüğü Giriş Sınavı"
   bir kamu kadrosu, staj değil.
 
+### ✅ A8'de yapılanlar (18 Kasım 2026)
+
+- **CI:** İlk çalışmada tüm işler yeşil. **Docker imajı ilk kez burada derlendi.** amd64 ve arm64 imajlarında
+  `--check` başarılı, yani Oracle Ampere (ARM) sunucusunda da sorunsuz derlenmesi bekleniyor.
+- **İlk canlı kaynak testi (GitHub'dan, 18 Kasım):** 11 toplayıcının 11'i geçti.
+  - Sonuçlar: Kommunity 37, GDG 19, RSS 10, Coderspace 4, Toptalent 4, Lever 3, Techcareer 2, Techcareer iş 1;
+    Greenhouse, Anbean ve MLH 0 (sezon dışı, beklenen).
+  - ⚠️ **Lever GitHub sunucusundan 20 sn sürdü** (bu ağdan ~4 dk). Yavaşlık yerel ağdan kaynaklanıyormuş
+    (bkz. §4); sunucuda sorun olması beklenmiyor.
+  - En yavaşı GDG (148 sn, 70 bölüm sayfası).
+- **Entegrasyon testleri** (`tests/integration/test_end_to_end.py`):
+  - Şehre göre yönlendirme ve HTML kaçışı.
+  - Aynı ilanın tekrar gelmesi ve başka kaynaktan farklı URL ile gelmesi → yeni bildirim yok, kaynaklar birleşiyor.
+  - Sessiz saatte bekletme, bitince gönderme.
+  - Günlük özet saati.
+  - Botu engelleyen kullanıcı → pasif.
+  - Bozuk kaynak → admin'e tek uyarı.
+- **Kod incelemesinde bulunan hata (düzeltildi):** `send_admin_alert` metni kaçışlamıyordu. Hata mesajlarındaki URL'ler
+  ('&') ve '<' yüzünden Telegram "can't parse entities" ile reddedip uyarıyı düşürecekti.
+- **İnceleme, sorun bulunmayanlar:**
+  - Diğer tüm mesajlarda dinamik metin `esc()`'li.
+  - Token, uygulama şifresi ve Gmail adresi loglanmıyor. httpx log seviyesi WARNING olduğu için Telegram istek
+    URL'sindeki token da loga düşmüyor.
+  - `.env` git'te yok.
+- **Notlar:**
+  - Repo özel: Actions dakikaları aylık ücretsiz kotadan (2000 dk) düşer. CI ~5 dk, arm64 derlemesi daha uzun
+    (yalnızca main push), canlı test haftalık.
+  - Rozet (badge) eklenmedi; özel repoda herkese görünmez.
+
 ### Sıradaki iş
 
 1. **Kullanıcı:** Oracle kurulumu (`docs/ORACLE_KURULUM.md`) ve Gmail kurulumu (`docs/GMAIL_KURULUM.md`), sonra ilk canlı deneme.
-2. **İlk gerçek alarm e-postaları gelince:** `.eml` örneklerini `tests/fixtures/news/` altına ekle, ayrıştırıcıları doğrula.
-3. **A8 Test ve kalite:** GitHub Actions CI (pytest + ruff), `docs/RAPOR.md` §5.5/§6.2'yi bu rapora göre güncelleme,
-   uçtan uca duman testi.
-4. **Gerçek kullanımdan sonra** gürültü ayarı: etkinlik ve genel staj ilanları (bkz. A3/A4 notları).
+2. **İlk gerçek alarm e-postaları gelince:** `.eml` örnekleriyle e-posta ayrıştırıcılarını doğrula.
+3. **Gerçek kullanımdan sonra:** gürültü ayarı (etkinlikler, alanı belirsiz staj ilanları; bkz. A3/A4 notları).
+4. `docs/RAPOR.md` §5.5 (fingerprint) ve §6.2 (ATS listesi) bu rapora göre güncellenmeli.
 
 ## 6. Senden gerekenler (ilk canlı denemeden önce)
 
