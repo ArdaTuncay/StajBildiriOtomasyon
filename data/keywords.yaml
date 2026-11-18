@@ -163,6 +163,9 @@ software_symbols:
 
 # Başlıkta geçip yazılım sinyali yoksa → alakasız
 negative:
+  # Kamu kadro unvanları: "Stajyer Hazine Kontrolörlüğü Giriş Sınavı" staj değil (A5, 2026-11-18)
+  - kontrolor*
+  - giris sinavi
   - satis*
   - sales
   - muhasebe*
