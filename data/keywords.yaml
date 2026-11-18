@@ -63,6 +63,17 @@ software:
   - deep learning
   - derin ogrenme
   - llm
+  # İngilizce yapay zeka terimleri (A4, 2026-11-18: "Building Production-Ready Agents..." gibi
+  # etkinlikler "production" olumsuz kelimesine takılıyordu). Tek başına "agent" eklenmedi:
+  # "sales agent" gibi ilanları yakalardı.
+  - ai
+  - ai agent*
+  - agentic
+  - genai
+  - generative ai
+  - uretken yapay zeka
+  - agent framework*
+  - production ready
   - nlp
   - computer vision
   - goruntu isleme
