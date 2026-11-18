@@ -17,7 +17,7 @@ Kurulumun son iki adımı kaldı (§6 → "Sunucu kurulumu: kalan adımlar").
 | Bağlanma | Bu bilgisayardan: **`ssh stajbot`** (`~/.ssh/config` kısayolu → **port 443**, anahtar `~/.ssh/oracle-stajbot.key`) |
 | Bot | **@ardat_staj_bot**, konteyner `stajbot` Up, `restart: unless-stopped`; 11 toplayıcı zamanlayıcıda |
 | Proje klasörü | sunucuda `~/StajBildiriOtomasyon` (git clone; deploy key salt okunur) |
-| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` dolu ✅ (18 Kasım) · `GMAIL_*` boş |
+| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` dolu ✅ (18 Kasım) · `GMAIL_*` dolu ✅ (bot hesabı `ardat.stajbot@gmail.com`, IMAP testi geçti) |
 
 ⚠️ **Bu bilgisayarın ağı 22. portu (SSH) engelliyor** (github.com:22'ye bile çıkamıyor). Bu yüzden sunucuda SSH
 ayrıca **443**'ü dinliyor: `/etc/ssh/sshd_config.d/10-stajbot-ports.conf` + iptables kuralı (netfilter-persistent) +
@@ -392,11 +392,15 @@ Diğer kararlar:
 2. ✅ (18 Kasım) **Claude:** `.env`'de `ADMIN_CHAT_ID` ayarla ve botu yeniden başlat:
    `ssh stajbot 'cd StajBildiriOtomasyon && sed -i "s/^ADMIN_CHAT_ID=.*/ADMIN_CHAT_ID=<ID>/" .env && docker compose up -d'`
    (`.env` değişince `up -d` konteyneri yeniden oluşturur). "🚀 StajBot başladı" mesajı gelmeli.
-3. **Kullanıcı:** `/start` → sihirbaz (şehir → tür → mod). İlk bildirimleri bekle. `/son` ile son 24 saatteki ilanları görebilir
+3. ✅ (18 Kasım; türler boş kaydedilmişti, elle açıldı) **Kullanıcı:** `/start` → sihirbaz (şehir → tür → mod). İlk bildirimleri bekle. `/son` ile son 24 saatteki ilanları görebilir
    (bot ilk açıldığından beri toplananlar veritabanında).
 4. ✅ (18 Kasım, ilk yedek alındı) **Günlük yedek:** sunucuda `crontab -e` →
    `30 4 * * * cd ~/StajBildiriOtomasyon && bash deploy/backup.sh >/dev/null 2>&1`
-5. **Gmail alarmları** (isteğe bağlı): `docs/GMAIL_KURULUM.md`, sonra `config.yaml` → `gmail_alerts.enabled: true` ve
+5. ✅ (18 Kasım) Bot Gmail hesabı + uygulama şifresi + kişisel Gmail'de yönlendirme filtresi kuruldu,
+   `gmail_alerts` açık (30 dk). Alarmlar kuruldu: LinkedIn ("Software Engineer Intern" · Türkiye, günlük e-posta),
+   Kariyer.net ("yazılım stajyer" + şehirler), Youthall (e-posta tercihleri). Indeed kurulmadı (isteğe bağlı).
+   ⏳ **Sıradaki:** ilk alarm e-postaları gelince (`--run-once gmail_alerts`) ayrıştırıcıyı gerçek e-postalarla doğrula.
+   Eski not — **Gmail alarmları** (isteğe bağlı): `docs/GMAIL_KURULUM.md`, sonra `config.yaml` → `gmail_alerts.enabled: true` ve
    `git pull` + `docker compose up -d` (config.yaml sunucuda salt okunur bağlı; değişince `docker compose restart` yeter).
 6. Birkaç gün sonra **gürültü ayarı** (bkz. §5 A3/A4 notları) ve ilk gerçek alarm e-postalarıyla ayrıştırıcı doğrulaması.
 7. ⚠️ **Oracle boşta kalan sunucuyu geri alabilir** (Always Free, 7 gün düşük kullanım). Sunucu kaybolursa yedekten
