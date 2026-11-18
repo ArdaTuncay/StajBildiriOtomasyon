@@ -6,6 +6,7 @@ from stajbot.bot.formatting import (
     days_left,
     format_date,
     format_digest,
+    format_digest_by_type,
     format_item,
     format_prefs,
     format_reminder,
@@ -131,3 +132,29 @@ def test_format_prefs():
     assert "23:00–08:00" in text
     assert "&lt;go&gt;" in text
     assert "Staj ilanları" in text and "Etkinlikler" not in text
+
+
+def test_digest_by_type_separate_messages(make_item):
+    items = [
+        make_item(title="Etkinlik A", type=ItemType.EVENT),
+        make_item(title="Staj A"),
+        make_item(title="Haber A", type=ItemType.NEWS),
+        make_item(title="Staj B"),
+    ]
+    messages = format_digest_by_type(items, NOW, TZ, title="Özet")
+    assert len(messages) == 3
+    staj, etkinlik, haber = messages
+    assert staj.startswith("<b>Özet · 🎓 Staj ilanları</b> (2)")
+    assert staj.index("Staj A") < staj.index("Staj B")  # gelen sıra korunur
+    assert "Etkinlik" not in staj and "Haber A" not in staj
+    assert etkinlik.startswith("<b>Özet · 📢 Etkinlikler</b> (1)")
+    assert haber.startswith("<b>Özet · 📰 Haberler</b> (1)")
+
+
+def test_digest_by_type_limit_per_type(make_item):
+    items = [make_item() for _ in range(5)] + [make_item(type=ItemType.EVENT) for _ in range(2)]
+    staj, etkinlik = format_digest_by_type(items, NOW, TZ, title="Son", limit_per_type=3)
+    assert staj.startswith("<b>Son · 🎓 Staj ilanları</b> (3)")
+    assert staj.endswith("… ve 2 tane daha.")
+    assert etkinlik.count("📢") == 1 + 2  # başlık + 2 satır
+    assert "tane daha" not in etkinlik

@@ -162,6 +162,31 @@ def format_digest(
     return messages
 
 
+DIGEST_TYPE_ORDER = (ItemType.INTERNSHIP, ItemType.EVENT, ItemType.NEWS, ItemType.IRRELEVANT)
+
+
+def format_digest_by_type(
+    items: Sequence[Item],
+    now: datetime,
+    tz: ZoneInfo,
+    *,
+    title: str,
+    limit_per_type: int | None = None,
+) -> list[str]:
+    """Her tür (staj, etkinlik, haber) ayrı mesajda; tür içinde gelen sıra korunur."""
+    messages: list[str] = []
+    for item_type in DIGEST_TYPE_ORDER:
+        group = [i for i in items if i.type is item_type]
+        if not group:
+            continue
+        shown = group[:limit_per_type] if limit_per_type else group
+        hint = f"… ve {len(group) - len(shown)} tane daha." if len(shown) < len(group) else ""
+        emoji, _ = TYPE_LABELS[item_type]
+        name = TYPE_NAMES.get(item_type, "Diğer")
+        messages += format_digest(shown, now, tz, title=f"{title} · {emoji} {name}", more_hint=hint)
+    return messages
+
+
 def format_reminder(item: Item, now: datetime, tz: ZoneInfo) -> str:
     n = days_left(item.deadline, now, tz) if item.deadline else None
     when = _days_text(n) if n is not None else ""

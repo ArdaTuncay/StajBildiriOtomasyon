@@ -183,7 +183,7 @@ async def test_daily_digest_and_blocked_user(world):
     sent = await w.notifier.send_digests(datetime(2026, 11, 19, 6, 0, tzinfo=UTC))
     assert sent == 2
     (digest,) = w.bot.to(DAILY_USER)
-    assert digest.startswith("<b>Günlük özet</b> (2)")
+    assert digest.startswith("<b>Günlük özet · 🎓 Staj ilanları</b> (2)")
     assert "Veri Bilimi Stajyeri" in digest and "Siber Güvenlik Stajyeri" in digest
 
 

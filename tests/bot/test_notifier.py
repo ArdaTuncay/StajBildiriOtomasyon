@@ -11,7 +11,7 @@ from stajbot.bot.notifier import (
     in_quiet_hours,
 )
 from stajbot.db import repo
-from stajbot.models import DeliveryStatus, Feedback, NotifyMode
+from stajbot.models import DeliveryStatus, Feedback, ItemType, NotifyMode
 
 from .conftest import ADMIN_ID
 
@@ -189,7 +189,19 @@ async def test_daily_digest_only_at_digest_hour(notifier, fake_bot, db, add_user
     assert await notifier.send_digests(NOW - timedelta(hours=1)) == 0
     assert await notifier.send_digests(NOW) == 2
     (msg,) = fake_bot.sent
-    assert msg["text"].startswith("<b>Günlük özet</b> (2)")
+    assert msg["text"].startswith("<b>Günlük özet · 🎓 Staj ilanları</b> (2)")
+    assert set(await _statuses(db, 10)) == {DeliveryStatus.SENT}
+
+
+async def test_daily_digest_splits_by_type(notifier, fake_bot, db, add_user, add_pending):
+    await add_user(10, mode=NotifyMode.DAILY, digest_hour=12)
+    await add_pending(10)
+    await add_pending(10, type=ItemType.EVENT, title="DevFest")
+    assert await notifier.send_digests(NOW) == 2
+    staj, etkinlik = (m["text"] for m in fake_bot.sent)
+    assert staj.startswith("<b>Günlük özet · 🎓 Staj ilanları</b> (1)")
+    assert etkinlik.startswith("<b>Günlük özet · 📢 Etkinlikler</b> (1)")
+    assert "DevFest" in etkinlik and "DevFest" not in staj
     assert set(await _statuses(db, 10)) == {DeliveryStatus.SENT}
 
 

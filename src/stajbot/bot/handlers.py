@@ -25,7 +25,7 @@ from stajbot.bot.formatting import (
     TYPE_NAMES,
     esc,
     format_date,
-    format_digest,
+    format_digest_by_type,
     format_prefs,
     source_name,
 )
@@ -48,7 +48,7 @@ from stajbot.pipeline.run import user_matches
 log = logging.getLogger(__name__)
 
 RECENT_HOURS = 24
-RECENT_LIMIT = 20
+RECENT_LIMIT = 15  # tür başına
 SEARCH_LIMIT = 20
 MIN_SEARCH_CHARS = 2
 MAX_KEYWORDS = 30
@@ -242,9 +242,7 @@ async def recent_text(
     if not matched:
         return ["Son 24 saatte ayarlarına uyan yeni bildirim yok. 🙂"]
     matched.sort(key=lambda i: -i.score)
-    shown = matched[:RECENT_LIMIT]
-    hint = f"… ve {len(matched) - len(shown)} tane daha." if len(matched) > len(shown) else ""
-    return format_digest(shown, now, tz, title="Son 24 saat", more_hint=hint)
+    return format_digest_by_type(matched, now, tz, title="Son 24 saat", limit_per_type=RECENT_LIMIT)
 
 
 async def search_text(db: Database, query: str, now: datetime, tz: ZoneInfo) -> list[str]:
@@ -255,7 +253,7 @@ async def search_text(db: Database, query: str, now: datetime, tz: ZoneInfo) -> 
         items = await repo.search_items(s, query, limit=SEARCH_LIMIT)
     if not items:
         return [f"“{esc(query)}” için sonuç bulunamadı."]
-    return format_digest(items, now, tz, title=f"Arama: {query}")
+    return format_digest_by_type(items, now, tz, title=f"Arama: {query}")
 
 
 async def saved_text(db: Database, chat_id: int, now: datetime, tz: ZoneInfo) -> list[str]:
@@ -263,7 +261,7 @@ async def saved_text(db: Database, chat_id: int, now: datetime, tz: ZoneInfo) ->
         items = await repo.items_with_feedback(s, chat_id, Feedback.SAVED)
     if not items:
         return ["Henüz kaydettiğin ilan yok. İlan mesajlarındaki ⭐ Kaydet butonunu kullan."]
-    return format_digest(items, now, tz, title="⭐ Kaydedilenler")
+    return format_digest_by_type(items, now, tz, title="⭐ Kaydedilenler")
 
 
 async def status_text(db: Database, settings: Settings, tz: ZoneInfo) -> str:

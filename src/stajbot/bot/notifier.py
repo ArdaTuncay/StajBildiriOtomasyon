@@ -27,7 +27,13 @@ from telegram import InlineKeyboardMarkup, LinkPreviewOptions
 from telegram.constants import ParseMode
 from telegram.error import BadRequest, Forbidden, NetworkError, RetryAfter, TelegramError
 
-from stajbot.bot.formatting import days_left, esc, format_digest, format_item, format_reminder
+from stajbot.bot.formatting import (
+    days_left,
+    esc,
+    format_digest_by_type,
+    format_item,
+    format_reminder,
+)
 from stajbot.bot.keyboards import item_keyboard
 from stajbot.config import Settings
 from stajbot.db import Database, repo
@@ -242,8 +248,8 @@ class Notifier:
         *,
         title: str,
     ) -> int:
-        items = sorted((i for _, i in pairs), key=lambda i: (i.type.value, -i.score))
-        messages = format_digest(items, now, self.tz, title=title)
+        items = sorted((i for _, i in pairs), key=lambda i: -i.score)
+        messages = format_digest_by_type(items, now, self.tz, title=title)
         deliveries = [d for d, _ in pairs]
         first_id: int | None = None
         for text in messages:
