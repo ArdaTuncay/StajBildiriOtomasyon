@@ -1,0 +1,4 @@
+# Betikler Linux sunucuda çalışır: her zaman LF satır sonu
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf

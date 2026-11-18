@@ -1,0 +1,25 @@
+services:
+  stajbot:
+    build: .
+    image: stajbot:latest
+    container_name: stajbot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # .env içindeki yerel geliştirme yolunu ezer; veritabanı kalıcı volume'da durur
+      DATABASE_URL: sqlite+aiosqlite:////app/var/stajbot.db
+      CONFIG_PATH: config.yaml
+    volumes:
+      - stajbot-db:/app/var
+      # config.yaml'ı değiştirince imajı yeniden derlemek gerekmesin (yalnızca restart)
+      - ./config.yaml:/app/config.yaml:ro
+    # Oracle E2.1.Micro'da 1 GB RAM var; bot ~150-300 MB kullanır
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  stajbot-db:
