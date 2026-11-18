@@ -1,0 +1,53 @@
+[
+ {
+  "id": "aaaa-1",
+  "text": "Backend Developer Intern",
+  "categories": {"commitment": "Intern", "department": "Tech", "location": "Istanbul / Maslak", "team": "Platform", "allLocations": ["Istanbul / Maslak"]},
+  "country": "TR",
+  "workplaceType": "hybrid",
+  "createdAt": 1794000000000,
+  "hostedUrl": "https://jobs.lever.co/ornek/aaaa-1",
+  "applyUrl": "https://jobs.lever.co/ornek/aaaa-1/apply",
+  "descriptionPlain": "Uzun dönem stajyer arıyoruz.",
+  "lists": [{"text": "Requirements", "content": "<li>Java veya Go</li><li>Haftada 3 gün</li>"}],
+  "additionalPlain": ""
+ },
+ {
+  "id": "aaaa-2",
+  "text": "Account Lead",
+  "categories": {"commitment": "Full-time", "location": "Istanbul / Maslak", "team": "Sales", "allLocations": ["Istanbul / Maslak"]},
+  "country": "TR",
+  "workplaceType": "hybrid",
+  "createdAt": 1794000000000,
+  "hostedUrl": "https://jobs.lever.co/ornek/aaaa-2",
+  "descriptionPlain": "Sales"
+ },
+ {
+  "id": "aaaa-3",
+  "text": "Software Engineering Intern",
+  "categories": {"commitment": "Internship", "location": "Bucharest", "allLocations": ["Bucharest"]},
+  "country": "RO",
+  "workplaceType": "onsite",
+  "createdAt": 1794000000000,
+  "hostedUrl": "https://jobs.lever.co/ornek/aaaa-3",
+  "descriptionPlain": ""
+ },
+ {
+  "id": "aaaa-4",
+  "text": "Game Developer Intern",
+  "categories": {"commitment": "New Grad Internship", "location": "Full-time", "team": "Engineering", "allLocations": ["Full-time"]},
+  "workplaceType": "onsite",
+  "createdAt": 1794000000000,
+  "hostedUrl": "https://jobs.lever.co/ornek/aaaa-4",
+  "descriptionPlain": ""
+ },
+ {
+  "id": "aaaa-5",
+  "text": "Mobile Developer Intern",
+  "categories": {"commitment": "Intern", "location": "Ankara", "allLocations": ["Ankara"]},
+  "workplaceType": "remote",
+  "createdAt": 1794000000000,
+  "hostedUrl": "https://jobs.lever.co/ornek/aaaa-5",
+  "descriptionPlain": ""
+ }
+]

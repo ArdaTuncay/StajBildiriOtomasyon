@@ -1,0 +1,55 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/ornek/jobs/1001",
+   "id": 1001,
+   "title": "Software Engineering Intern",
+   "location": {"name": "İstanbul"},
+   "first_published": "2026-11-15T10:00:00+03:00",
+   "updated_at": "2026-11-16T10:00:00+03:00",
+   "application_deadline": "2027-01-15T23:59:00+03:00",
+   "company_name": "Örnek Games",
+   "content": "&lt;p&gt;Zorunlu stajını yapacak &lt;strong&gt;Python&lt;/strong&gt; bilen öğrenciler.&lt;/p&gt;",
+   "departments": [{"id": 1, "name": "Engineering"}],
+   "offices": [{"id": 1, "name": "Istanbul", "location": "Istanbul, Turkey"}],
+   "metadata": [{"id": 1, "name": "Employment Type", "value": "Internship", "value_type": "single_select"}]
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/ornek/jobs/1002",
+   "id": 1002,
+   "title": "Senior Backend Engineer",
+   "location": {"name": "İstanbul"},
+   "first_published": "2026-11-10T10:00:00+03:00",
+   "application_deadline": null,
+   "content": "&lt;p&gt;5+ years&lt;/p&gt;",
+   "departments": [{"id": 1, "name": "Engineering"}],
+   "offices": [],
+   "metadata": []
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/ornek/jobs/1003",
+   "id": 1003,
+   "title": "Data Science Intern",
+   "location": {"name": "London, United Kingdom"},
+   "first_published": "2026-11-12T10:00:00+00:00",
+   "application_deadline": null,
+   "content": "",
+   "departments": [],
+   "offices": [{"id": 2, "name": "UK", "location": "London, United Kingdom"}],
+   "metadata": []
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/ornek/jobs/1004",
+   "id": 1004,
+   "title": "Game Developer",
+   "location": {"name": "Remote"},
+   "first_published": "2026-11-14T10:00:00+03:00",
+   "application_deadline": null,
+   "content": "",
+   "departments": [{"id": 3, "name": "Internship Program"}],
+   "offices": [],
+   "metadata": null
+  }
+ ],
+ "meta": {"total": 4}
+}

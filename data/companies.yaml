@@ -1,0 +1,47 @@
+# Şirket → ilan sistemi (ATS) eşlemesi.
+#
+# Her girdi GERÇEK istekle doğrulandı (2026-11-18): pano adı ve ilan konumları kontrol edildi.
+# Yeni şirket eklerken mutlaka doğrula; slug şirket adıyla aynı diye o şirkete ait değildir
+# (ör. greenhouse "insider" = Business Insider, "peak" = Peak Physical Therapy).
+#
+# Alanlar:
+#   slug              ATS'deki pano adı (URL'deki kısım)
+#   name              Bildirimde görünecek şirket adı
+#   tr_only           true → tüm ilanları Türkiye'de, konum filtresi uygulanmaz
+#   default_location  İlanda konum yoksa/bozuksa kullanılacak konum
+#   region            (Lever) global | eu
+
+greenhouse:
+  - {slug: goodjobgames, name: Good Job Games, tr_only: true, default_location: İstanbul}
+  - {slug: dreamgames, name: Dream Games, tr_only: true, default_location: İstanbul}
+
+lever:
+  - {slug: trendyol, name: Trendyol}
+  - {slug: insiderone, name: Insider One}
+  - {slug: dreamgames, name: Dream Games, tr_only: true, default_location: İstanbul}
+  - {slug: peakgames, name: Peak Games, tr_only: true, default_location: İstanbul}
+  - {slug: loopgames, name: Loop Games, tr_only: true, default_location: İstanbul}
+  - {slug: codeway, name: Codeway, tr_only: true, default_location: İstanbul}
+  - {slug: iyzico, name: iyzico}
+  - {slug: commencis, name: Commencis}
+  - {slug: picus, name: Picus Security}
+  - {slug: intenseye, name: Intenseye}
+
+# Kendi kariyer portalını kullanan şirketler (henüz toplayıcı yok; bilgi amaçlı).
+# Bu şirketler için ayrı toplayıcı yazılabilir veya ilanları Youthall/Kariyer.net/e-posta
+# alarmları üzerinden yakalanır.
+custom:
+  - {name: Aselsan, note: "kendi kariyer portalı"}
+  - {name: Havelsan, note: "kendi kariyer portalı"}
+  - {name: Baykar, note: "kendi kariyer portalı"}
+  - {name: TUSAŞ, note: "kendi kariyer portalı"}
+  - {name: Roketsan, note: "kendi kariyer portalı"}
+  - {name: TÜBİTAK BİLGEM, note: "kendi kariyer portalı"}
+  - {name: Turkcell, note: "kendi kariyer portalı (GNÇYTNK)"}
+  - {name: Getir, note: "Greenhouse/Lever/Workable'da bulunamadı"}
+  - {name: Hepsiburada, note: "Greenhouse/Lever/Workable'da bulunamadı"}
+
+# Doğrulama notları:
+# - SmartRecruiters API: robots.txt erişimi engelliyor → kullanılmıyor.
+# - Workable widget API: bilinmeyen şirket için de 200 + boş liste dönüyor ve hızla 429
+#   veriyor; hiçbir Türk şirketi doğrulanamadı → şimdilik kullanılmıyor.
