@@ -267,26 +267,40 @@ async def saved_text(db: Database, chat_id: int, now: datetime, tz: ZoneInfo) ->
 
 
 async def status_text(db: Database, settings: Settings, tz: ZoneInfo) -> str:
+    from stajbot.collectors.base import registered_collectors
+    from stajbot.health import source_health
+
     names = sorted(n for n, c in settings.app.collectors.items() if c.enabled)
     if not names:
         return "Etkin toplayıcı yok (config.yaml)."
     lines = ["<b>Kaynak durumu</b>"]
     async with db.session() as s:
-        for name in names:
-            runs = await repo.recent_source_runs(s, name, limit=1)
-            if not runs:
-                lines.append(f"⏳ {esc(source_name(name))} · henüz çalışmadı")
-                continue
-            run = runs[0]
-            when = format_date(run.started_at, tz, with_time=True)
-            if run.ok:
-                lines.append(
-                    f"✅ {esc(source_name(name))} · {when} · "
-                    f"{run.item_count} kayıt / {run.new_count} yeni"
-                )
-            else:
-                err = esc((run.error or "bilinmeyen hata")[:200])
-                lines.append(f"❌ {esc(source_name(name))} · {when} · {err}")
+        report = await source_health(s, names)
+    registry = registered_collectors()
+    for sh in report:
+        name = esc(source_name(sh.source))
+        run = sh.last
+        if run is None:
+            lines.append(f"⏳ {name} · henüz çalışmadı")
+            continue
+        when = format_date(run.started_at, tz, with_time=True)
+        if run.ok:
+            # ATS gibi yalnızca filtrelenmiş sonuç dönen kaynaklarda 0 kayıt normaldir
+            cls = registry.get(sh.source)
+            empty_matters = settings.collector(sh.source).options.get(
+                "alert_on_empty", getattr(cls, "alert_on_empty", True)
+            )
+            warn = sh.failures >= 3 or (empty_matters and sh.empties >= 3)
+            icon = "⚠️" if warn else "✅"
+            line = f"{icon} {name} · {when} · {run.item_count} kayıt / {run.new_count} yeni"
+            if empty_matters and sh.empties >= 2:
+                line += f" · {sh.empties} kez üst üste 0 kayıt"
+        else:
+            err = esc((run.error or "bilinmeyen hata")[:200])
+            line = f"❌ {name} · {when} · {err}"
+            if sh.failures >= 2:
+                line += f" · {sh.failures} ardışık hata"
+        lines.append(line)
     return "\n".join(lines)
 
 

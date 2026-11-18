@@ -10,6 +10,7 @@ aynı event loop'ta çalışır.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from zoneinfo import ZoneInfo
 
 from telegram import BotCommand, LinkPreviewOptions, Update
@@ -48,11 +49,21 @@ COMMANDS = {
 }
 
 
-async def _post_init(app: Application) -> None:
+Hook = Callable[[Application], Awaitable[None]]
+
+
+async def _set_commands(app: Application) -> None:
     await app.bot.set_my_commands([BotCommand(name, desc) for name, desc in h.BOT_COMMANDS])
 
 
-def build_application(settings: Settings, db: Database) -> Application:
+def build_application(
+    settings: Settings,
+    db: Database,
+    *,
+    on_startup: Hook | None = None,
+    on_shutdown: Hook | None = None,
+) -> Application:
+    """`on_startup` bot bağlandıktan sonra (event loop içinde), `on_shutdown` kapanırken çalışır."""
     token = settings.env.telegram_bot_token
     if token is None:
         raise RuntimeError("TELEGRAM_BOT_TOKEN tanımlı değil (.env dosyasına ekle)")
@@ -62,13 +73,17 @@ def build_application(settings: Settings, db: Database) -> Application:
         link_preview_options=LinkPreviewOptions(is_disabled=True),
         tzinfo=tz,
     )
-    app = (
-        Application.builder()
-        .token(token.get_secret_value())
-        .defaults(defaults)
-        .post_init(_post_init)
-        .build()
-    )
+
+    async def post_init(app: Application) -> None:
+        await _set_commands(app)
+        if on_startup is not None:
+            await on_startup(app)
+
+    builder = Application.builder().token(token.get_secret_value()).defaults(defaults)
+    builder = builder.post_init(post_init)
+    if on_shutdown is not None:
+        builder = builder.post_shutdown(on_shutdown)
+    app = builder.build()
     register_handlers(app)
     app.bot_data.update(
         db=db,

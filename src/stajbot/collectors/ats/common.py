@@ -116,6 +116,9 @@ class ATSCollector(BaseCollector):
 
     ats: ClassVar[str]
     default_interval_minutes = 180
+    # Yalnızca TR staj ilanları döndüğü için sezon dışında 0 sonuç normaldir → "0 kayıt" alarmı yok
+    # (hata alarmı geçerli). Okuyan: scheduler.alert_on_empty
+    alert_on_empty: ClassVar[bool] = False
 
     def companies(self) -> list[CompanyEntry]:
         path = self.options.get("companies_file")
