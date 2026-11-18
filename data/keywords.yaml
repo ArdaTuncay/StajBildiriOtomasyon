@@ -1,0 +1,298 @@
+# Sınıflandırma anahtar kelimeleri.
+# Eşleştirme Türkçe karakterlerden arındırılmış küçük harfli metinde tam kelime olarak yapılır.
+#   "staj*"   → staj, stajyer, stajyeri, stajı ... (önek eşleşmesi)
+#   "intern"  → yalnızca "intern" (international/internal EŞLEŞMEZ)
+#   "re:..."  → ham düzenli ifade (arındırılmış metin üzerinde)
+
+internship:
+  - staj*
+  - stajer*
+  - intern
+  - interns
+  - internship*
+  - trainee*
+  - genc yetenek*
+  - yetenek programi
+  - co op
+  - werkstudent
+
+software:
+  - yazilim*
+  - software
+  - developer*
+  - gelistirici*
+  - backend
+  - back end
+  - frontend
+  - front end
+  - full stack
+  - fullstack
+  - mobil uygulama*
+  - mobile
+  - android
+  - ios
+  - python
+  - java
+  - javascript
+  - typescript
+  - golang
+  - kotlin
+  - swift
+  - flutter
+  - react
+  - angular
+  - vue
+  - nodejs
+  - node js
+  - spring
+  - django
+  - dotnet
+  - veri bilim*
+  - data scien*
+  - data engineer*
+  - data analy*
+  - veri analis*
+  - veri analiz*
+  - veri muhendis*
+  - big data
+  - buyuk veri
+  - yapay zeka
+  - artificial intelligence
+  - makine ogrenme*
+  - machine learning
+  - deep learning
+  - derin ogrenme
+  - llm
+  - nlp
+  - computer vision
+  - goruntu isleme
+  - devops
+  - mlops
+  - cloud
+  - bulut
+  - aws
+  - azure
+  - kubernetes
+  - siber guvenlik
+  - cyber security
+  - cybersecurity
+  - bilgi guvenligi
+  - information security
+  - penetrasyon
+  - sizma testi
+  - test otomasyon*
+  - test automation
+  - quality assurance
+  - yazilim test*
+  - software test*
+  - gomulu
+  - embedded
+  - firmware
+  - fpga
+  - oyun gelistir*
+  - game develop*
+  - unity
+  - unreal
+  - bilgisayar muhendis*
+  - computer engineer*
+  - computer science
+  - bilgisayar bilimleri
+  - bilisim
+  - bilgi teknolojileri
+  - information technology
+  - sistem yonetici*
+  - system admin*
+  - abap
+  - rpa
+  - blockchain
+  - programci*
+  - programlama
+  - programming
+  - kodlama
+  - coding
+  - algoritma*
+  - robotik
+  - iot
+  - ar ge
+  - r d
+
+# Yalnızca BAŞLIKTA geçerse yazılım sinyali sayılır (açıklamada çok gürültülü)
+software_title_only:
+  - it
+  - bt
+  - ai
+  - ml
+  - qa
+  - web
+  - sql
+  - network
+  - ag
+  - erp
+  - sap
+  - ui
+  - ux
+  - data
+  - veri
+  - tech
+  - teknoloji
+  - technology
+  - muhendis*
+  - engineer*
+  - engineering
+
+# Ham metinde aranan semboller (arındırma sırasında kaybolurlar)
+software_symbols:
+  - "c#"
+  - "c++"
+  - ".net"
+  - "asp.net"
+  - "node.js"
+  - "ar-ge"
+  - "r&d"
+
+# Başlıkta geçip yazılım sinyali yoksa → alakasız
+negative:
+  - satis*
+  - sales
+  - muhasebe*
+  - accounting
+  - insan kaynaklari
+  - human resources
+  - ik
+  - hr
+  - pazarlama*
+  - marketing
+  - cagri merkezi
+  - call center
+  - musteri temsilci*
+  - customer service
+  - depo*
+  - lojistik
+  - logistics
+  - kasiyer*
+  - cashier
+  - hukuk*
+  - legal
+  - satin alma
+  - procurement
+  - purchasing
+  - halkla iliskiler
+  - kurumsal iletisim
+  - grafik tasarim*
+  - finans*
+  - finance
+  - mali isler
+  - denetim
+  - audit
+  - makine muhendis*
+  - insaat*
+  - mimar*
+  - endustri muhendis*
+  - kimya*
+  - gida*
+  - tekstil*
+  - saha
+  - uretim
+  - production
+  - garson*
+  - guvenlik gorevli*
+  - sofor*
+  - hemsire*
+  - eczaci*
+  - ogretmen*
+
+event:
+  - hackathon*
+  - ideathon*
+  - datathon*
+  - meetup*
+  - bootcamp*
+  - kamp
+  - kampi
+  - kamplari
+  - konferans*
+  - conference
+  - workshop*
+  - atolye*
+  - webinar*
+  - webiner*
+  - seminer*
+  - zirve*
+  - summit
+  - devfest
+  - study jam
+  - kariyer gun*
+  - kariyer fuar*
+  - career day*
+  - career fair
+  - yarisma*
+  - competition
+  - etkinlik*
+  - bulusma*
+  - panel
+  - soylesi*
+  - egitim program*
+
+news:
+  - basvurulari acildi
+  - basvurular basladi
+  - basvuru donemi
+  - basvuru tarihleri
+  - staj seferberligi
+  - ulusal staj
+  - burs*
+  - scholarship
+  - duyuru*
+  - announcement
+  - son basvuru
+
+mandatory:
+  - zorunlu staj*
+  - zorunlu stajer*
+  - mandatory internship
+  - compulsory internship
+  - okul staji
+  - re:zorunlu\s+(?:yaz\s+)?staj[a-z0-9]*
+
+long_term:
+  - uzun donem*
+  - long term
+  - part time
+  - parttime
+  - yari zamanli
+  - donem ici
+  - re:haftada\s+[1-4]\s+gun
+  - re:haftada\s+(?:iki|uc|dort)\s+gun
+
+work_mode:
+  remote:
+    - remote
+    - uzaktan
+    - evden calisma
+    - work from home
+    - wfh
+    - online
+    - cevrimici
+  hybrid:
+    - hibrit
+    - hybrid
+    - hibrid
+  onsite:
+    - on site
+    - onsite
+    - ofisten
+    - ofiste
+    - yerinde
+    - in office
+  # Açıklamada aranacak güçlü ifadeler (konum/başlıkta mod yoksa)
+  remote_strong:
+    - tamamen uzaktan
+    - fully remote
+    - 100 uzaktan
+    - remote first
+    - uzaktan calisma
+  hybrid_strong:
+    - hibrit calisma
+    - hybrid work
+    - hibrit model
+    - hybrid model

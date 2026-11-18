@@ -1,0 +1,269 @@
+# Konum sözlüğü. Eşleştirme Türkçe karakterlerden arındırılmış küçük harfli metinde,
+# tam kelime olarak yapılır (ör. "Kadıköy" → "kadikoy"). Yazım şekli fark etmez.
+
+provinces:
+  - Adana
+  - Adıyaman
+  - Afyonkarahisar
+  - Ağrı
+  - Amasya
+  - Ankara
+  - Antalya
+  - Artvin
+  - Aydın
+  - Balıkesir
+  - Bilecik
+  - Bingöl
+  - Bitlis
+  - Bolu
+  - Burdur
+  - Bursa
+  - Çanakkale
+  - Çankırı
+  - Çorum
+  - Denizli
+  - Diyarbakır
+  - Edirne
+  - Elazığ
+  - Erzincan
+  - Erzurum
+  - Eskişehir
+  - Gaziantep
+  - Giresun
+  - Gümüşhane
+  - Hakkari
+  - Hatay
+  - Isparta
+  - Mersin
+  - İstanbul
+  - İzmir
+  - Kars
+  - Kastamonu
+  - Kayseri
+  - Kırklareli
+  - Kırşehir
+  - Kocaeli
+  - Konya
+  - Kütahya
+  - Malatya
+  - Manisa
+  - Kahramanmaraş
+  - Mardin
+  - Muğla
+  - Muş
+  - Nevşehir
+  - Niğde
+  - Ordu
+  - Rize
+  - Sakarya
+  - Samsun
+  - Siirt
+  - Sinop
+  - Sivas
+  - Tekirdağ
+  - Tokat
+  - Trabzon
+  - Tunceli
+  - Şanlıurfa
+  - Uşak
+  - Van
+  - Yozgat
+  - Zonguldak
+  - Aksaray
+  - Bayburt
+  - Karaman
+  - Kırıkkale
+  - Batman
+  - Şırnak
+  - Bartın
+  - Ardahan
+  - Iğdır
+  - Yalova
+  - Karabük
+  - Kilis
+  - Osmaniye
+  - Düzce
+
+# İlçe, semt, teknokent ve alternatif adlar → il
+aliases:
+  İstanbul:
+    - Adalar
+    - Arnavutköy
+    - Ataşehir
+    - Avcılar
+    - Bağcılar
+    - Bahçelievler
+    - Bakırköy
+    - Başakşehir
+    - Bayrampaşa
+    - Beşiktaş
+    - Beykoz
+    - Beylikdüzü
+    - Beyoğlu
+    - Büyükçekmece
+    - Çatalca
+    - Çekmeköy
+    - Esenler
+    - Esenyurt
+    - Eyüp
+    - Eyüpsultan
+    - Fatih
+    - Gaziosmanpaşa
+    - Güngören
+    - Kadıköy
+    - Kağıthane
+    - Kartal
+    - Küçükçekmece
+    - Maltepe
+    - Pendik
+    - Sancaktepe
+    - Sarıyer
+    - Silivri
+    - Sultanbeyli
+    - Sultangazi
+    - Şile
+    - Şişli
+    - Tuzla
+    - Ümraniye
+    - Üsküdar
+    - Zeytinburnu
+    - Maslak
+    - Levent
+    - Kozyatağı
+    - Mecidiyeköy
+    - Vadistanbul
+    - Avrupa Yakası
+    - Anadolu Yakası
+    - İTÜ Arı Teknokent
+    - Arı Teknokent
+    - Yıldız Teknopark
+    - Boğaziçi Teknopark
+    - Teknopark İstanbul
+    - İstanbul Teknokent
+    - Kuzey Yıldızı
+    - Constantinople
+  Ankara:
+    - Çankaya
+    - Yenimahalle
+    - Keçiören
+    - Etimesgut
+    - Sincan
+    - Altındağ
+    - Mamak
+    - Pursaklar
+    - Gölbaşı
+    - ODTÜ
+    - ODTÜ Teknokent
+    - METU
+    - METU Technopolis
+    - Bilkent
+    - Bilkent Cyberpark
+    - Cyberpark
+    - Hacettepe Teknokent
+    - Beytepe
+    - Gazi Teknopark
+    - Teknopark Ankara
+    - Ankara Teknokent
+    - Söğütözü
+    - Balgat
+    - Kızılay
+  İzmir:
+    - Bornova
+    - Karşıyaka
+    - Konak
+    - Buca
+    - Bayraklı
+    - Çiğli
+    - Gaziemir
+    - Karabağlar
+    - Urla
+    - Menemen
+    - Torbalı
+    - Ege Teknopark
+    - İzmir Teknopark
+    - İzmir Teknoloji Geliştirme Bölgesi
+    - İYTE
+    - IZTECH
+    - Dokuz Eylül Teknopark
+    - DEÜ Teknopark
+    - Smyrna
+  Kocaeli:
+    - İzmit
+    - Gebze
+    - Darıca
+    - Körfez
+    - Çayırova
+    - Bilişim Vadisi
+    - GOSB
+    - TÜBİTAK MAM
+    - Kocaeli Teknopark
+  Bursa:
+    - Nilüfer
+    - Osmangazi
+    - Uludağ Teknokent
+  Antalya:
+    - Muratpaşa
+    - Konyaaltı
+    - Kepez
+    - Alanya
+    - Antalya Teknokent
+  Eskişehir:
+    - Tepebaşı
+    - Odunpazarı
+  Konya:
+    - Selçuklu
+    - Meram
+    - Karatay
+  Kayseri:
+    - Melikgazi
+    - Kocasinan
+    - Erciyes Teknopark
+  Gaziantep:
+    - Şahinbey
+    - Şehitkamil
+    - Antep
+  Sakarya:
+    - Adapazarı
+    - Serdivan
+  Trabzon:
+    - Ortahisar
+  Mersin:
+    - İçel
+  Tekirdağ:
+    - Çorlu
+    - Çerkezköy
+  Hatay:
+    - Antakya
+    - İskenderun
+  Muğla:
+    - Bodrum
+    - Fethiye
+    - Marmaris
+  Afyonkarahisar:
+    - Afyon
+  Kahramanmaraş:
+    - Maraş
+  Şanlıurfa:
+    - Urfa
+  Denizli:
+    - Pamukkale
+
+# Başlıkta geçtiğinde konum sanılabilecek yaygın kelimeler (yalnızca konum alanında aranır)
+ambiguous_in_title:
+  - Van
+  - Muş
+  - Ordu
+  - Batman
+  - Kars
+  - Fatih
+  - Kartal
+  - Şile
+  - Adalar
+  - Konak
+  - Meram
+  - Kepez
+  - Körfez
+  - Pamukkale
+  - Bilkent
+  - ODTÜ
+  - METU
