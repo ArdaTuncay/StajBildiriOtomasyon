@@ -1,0 +1,32 @@
+[
+ {
+  "city_id": 3410,
+  "country_id": 102,
+  "city": "Istanbul",
+  "admin_name": "Istanbul",
+  "country": "Turkey",
+  "iso2": "TR",
+  "event_count": 2,
+  "is_online": false
+ },
+ {
+  "city_id": 3400,
+  "country_id": 102,
+  "city": "Ankara",
+  "admin_name": "Ankara",
+  "country": "Turkey",
+  "iso2": "TR",
+  "event_count": 1,
+  "is_online": false
+ },
+ {
+  "city_id": 4239,
+  "country_id": 127,
+  "city": "Graz",
+  "admin_name": "Steiermark",
+  "country": "Austria",
+  "iso2": "AT",
+  "event_count": 2,
+  "is_online": false
+ }
+]

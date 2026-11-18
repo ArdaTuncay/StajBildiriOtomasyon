@@ -37,12 +37,14 @@ collectors:
   # Kariyer Kapısı (e-Devlet girişi gerekiyor) → A5 haber
 
   # --- Etkinlikler (A4) ---
-  kommunity:       { enabled: false, interval_minutes: 360 }
-  meetup:          { enabled: false, interval_minutes: 360 }
-  coderspace:      { enabled: false, interval_minutes: 360 }
-  techcareer:      { enabled: false, interval_minutes: 360 }
-  gdg:             { enabled: false, interval_minutes: 720 }
-  devpost:         { enabled: false, interval_minutes: 720 }
+  # Kaynak değerlendirmesi: src/stajbot/collectors/events/__init__.py
+  kommunity:       { enabled: true, interval_minutes: 360 }   # options: { countries: [TR], online_languages: [tr] }
+  gdg:             { enabled: true, interval_minutes: 720 }   # 70 TR bölümü; options: { include_campus: false }
+  coderspace:      { enabled: true, interval_minutes: 360 }
+  techcareer:      { enabled: true, interval_minutes: 360 }
+  mlh:             { enabled: true, interval_minutes: 720 }   # yalnızca online/hibrit veya TR
+  # Kullanılmıyor: Devpost (şartlar scraping yasaklıyor), Eventbrite (şartlar okunamadı),
+  # Meetup (ertelendi: ağır JS, API ücretli), Teknofest (→ A5 haber)
 
   # --- Haber / RSS / e-posta (A5) ---
   rss:             { enabled: false, interval_minutes: 120 }

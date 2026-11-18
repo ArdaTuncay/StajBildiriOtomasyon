@@ -1,0 +1,79 @@
+{
+ "data": [
+  {
+   "id": "ev-4",
+   "community": {
+    "name": "Cloud Native Ankara",
+    "slug": "cloud-native-ankara",
+    "profile_photo": "https://media.kommunity.com/x.jpg"
+   },
+   "slug": "pgbackrest-6a1665e6",
+   "name": "Back Up or Back Off: pgBackRest at Scale",
+   "highlight_photo": "https://media.kommunity.com/y.png",
+   "start_date": {
+    "date": "2099-11-21 14:00:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "end_date": {
+    "date": "2099-11-21 15:00:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "attendees_count": 12,
+   "venue_name": "Online",
+   "show_user_count": true,
+   "timezone": "Europe/Istanbul",
+   "theme_name": "royal_blue"
+  },
+  {
+   "id": "ev-1",
+   "community": {
+    "name": "GDG İstanbul",
+    "slug": "gdg-istanbul",
+    "profile_photo": "https://media.kommunity.com/x.jpg"
+   },
+   "slug": "devfest-istanbul-2026-55458e85",
+   "name": "DevFest Istanbul 2026",
+   "highlight_photo": "https://media.kommunity.com/y.png",
+   "start_date": {
+    "date": "2099-12-19 09:00:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "end_date": {
+    "date": "2099-12-19 18:00:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "attendees_count": 12,
+   "venue_name": "Wyndham Grand Istanbul Levent",
+   "show_user_count": true,
+   "timezone": "Europe/Istanbul",
+   "theme_name": "royal_blue"
+  }
+ ],
+ "links": {
+  "first": "https://api.kommunity.com/api/v1/explore/events?page=1",
+  "last": "https://api.kommunity.com/api/v1/explore/events?page=1",
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "current_page": 1,
+  "from": 1,
+  "last_page": 1,
+  "path": "https://api.kommunity.com/api/v1/explore/events",
+  "per_page": 50,
+  "to": 2,
+  "total": 2
+ }
+}

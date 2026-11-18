@@ -1,0 +1,49 @@
+{
+ "data": [
+  {
+   "id": "ev-3",
+   "community": {
+    "name": "Ankara Data Community",
+    "slug": "ankdatacomm",
+    "profile_photo": "https://media.kommunity.com/x.jpg"
+   },
+   "slug": "adc-5-veri-ef5adbe8",
+   "name": "ADC #5: Yapay Zeka Çağında Veri Profesyoneli",
+   "highlight_photo": "https://media.kommunity.com/y.png",
+   "start_date": {
+    "date": "2099-11-19 19:30:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "end_date": {
+    "date": "2099-11-19 21:30:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "attendees_count": 12,
+   "venue_name": "Ankara Üniversitesi TEKMER",
+   "show_user_count": true,
+   "timezone": "Europe/Istanbul",
+   "theme_name": "royal_blue"
+  }
+ ],
+ "links": {
+  "first": "https://api.kommunity.com/api/v1/explore/events?page=1",
+  "last": "https://api.kommunity.com/api/v1/explore/events?page=1",
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "current_page": 1,
+  "from": 1,
+  "last_page": 1,
+  "path": "https://api.kommunity.com/api/v1/explore/events",
+  "per_page": 50,
+  "to": 1,
+  "total": 1
+ }
+}

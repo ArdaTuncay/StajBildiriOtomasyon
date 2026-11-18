@@ -1,0 +1,49 @@
+{
+ "data": [
+  {
+   "id": "ev-2",
+   "community": {
+    "name": "Tech Istanbul",
+    "slug": "techistanbul",
+    "profile_photo": "https://media.kommunity.com/x.jpg"
+   },
+   "slug": "no-code-ile-startup-mvp-atolyesi-7aef3927",
+   "name": "No-Code ile Startup MVP Atölyesi",
+   "highlight_photo": "https://media.kommunity.com/y.png",
+   "start_date": {
+    "date": "2099-11-28 09:30:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "end_date": {
+    "date": "2099-11-28 12:30:00",
+    "timezone": {
+     "timezone_type": 3,
+     "timezone": "Europe/Istanbul"
+    }
+   },
+   "attendees_count": 12,
+   "venue_name": "Tech Istanbul | Şişhane",
+   "show_user_count": true,
+   "timezone": "Europe/Istanbul",
+   "theme_name": "royal_blue"
+  }
+ ],
+ "links": {
+  "first": "https://api.kommunity.com/api/v1/explore/events?page=1",
+  "last": "https://api.kommunity.com/api/v1/explore/events?page=2",
+  "prev": null,
+  "next": null
+ },
+ "meta": {
+  "current_page": 2,
+  "from": 1,
+  "last_page": 2,
+  "path": "https://api.kommunity.com/api/v1/explore/events",
+  "per_page": 50,
+  "to": 1,
+  "total": 1
+ }
+}
