@@ -15,11 +15,11 @@
 | **A1** Telegram botu | ✅ Bitti | Komutlar, butonlar, sihirbaz, bildirim gönderici, uygulama kurulumu (canlı deneme `.env` bekliyor) |
 | **A7** Zamanlayıcı, sağlık takibi, Docker | ✅ Bitti | **MVP hazır.** Oracle kurulumu ve ilk canlı deneme bekliyor |
 | **A3** Türk ilan siteleri | ✅ Bitti | Toptalent, Techcareer, Anbean Kampüs. Youthall ve Kariyer.net kullanılamıyor (bkz. §5) |
-| A4 Etkinlik toplayıcıları | 🟡 **Sıradaki iş** | Kommunity, Meetup, GDG, Coderspace, Techcareer, Devpost |
-| A5 Haber / RSS / Gmail | ⏳ Bekliyor | |
+| **A4** Etkinlik toplayıcıları | ✅ Bitti | Kommunity, GDG, Coderspace, Techcareer, MLH. Devpost kullanılamıyor, Meetup ertelendi (bkz. §5) |
+| A5 Haber / RSS / Gmail | 🟡 **Sıradaki iş** | |
 | A8 Test ve kalite / CI | ⏳ Bekliyor | |
 
-**Kod durumu:** 358 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
+**Kod durumu:** 378 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
 
 ---
 
@@ -84,6 +84,15 @@ src/stajbot/collectors/jobboards/
   techcareer.py               __NEXT_DATA__ JSON; ad "techcareer_jobs", kaynak "techcareer:jobs"
   anbean.py                   HTML (anbeankampus.co); kapalı ilanlar atlanır, açık ilan olmayan sayfada durulur
 tests/fixtures/jobboards/     gerçek sayfa yapısından sadeleştirilmiş HTML'ler
+src/stajbot/collectors/events/
+  __init__.py                 KULLANILMAYAN kaynakların gerekçeleri (Devpost, Eventbrite, Meetup, Teknofest)
+  common.py                   EventCollector, parse_iso, json_ld, next_data, event_tags ("ileri tarihli" > 60 gün)
+  kommunity.py                api.kommunity.com JSON: TR şehirleri tek tek + Türkçe online
+  gdg.py                      /chapters/ → localChapters (70 TR bölümü) → her bölümün __NEXT_DATA__'sı
+  coderspace.py               JSON-LD Event + kart (tür, son başvuru, kapalı mı)
+  techcareer.py               /events __NEXT_DATA__ openEvents; ad "techcareer", kaynak "techcareer:events"
+  mlh.py                      schema.org mikroveri; yalnızca online/hibrit veya TR
+tests/fixtures/events/        Kommunity JSON'ları, GDG/Coderspace/Techcareer/MLH HTML'leri
 README.md
 tests/                        conftest (FakeClock, db, http, make_item), models, config, db,
                               collectors/(http, base, ats), pipeline/(normalize, location, classify, dedup, score, run),
@@ -231,14 +240,48 @@ yazılıyor ki uzun dönem tespiti çalışsın.
     ilanları işaretlemek.
   - Gerçek kullanımda gürültü görülürse ele alınacak.
 
+### ✅ A4'te yapılanlar (18 Kasım 2026)
+
+**Kaynak değerlendirmesi:**
+
+| Site | Sonuç | Yöntem / gerekçe |
+|---|---|---|
+| **Kommunity** | ✅ temiz | Sitenin kendi JSON API'si (`api.kommunity.com`, robots her şeye izin veriyor). Parametreler JS paketinden okundu. Canlı: **37** etkinlik |
+| **GDG** | ✅ temiz | `/api/` robots'ta kapalı → HTML'e gömülü veri. Google şartları robots'a uyan otomatik erişime izin veriyor. Canlı: 70 bölümden **19** etkinlik, ~2,5 dk |
+| **Coderspace** | ✅ "gri" | JSON-LD Event + kart. Anbean ile aynı sözleşme şablonu → tanıtım metni alınmıyor. Canlı: **4** |
+| **Techcareer** | ✅ temiz | `/events` __NEXT_DATA__. Başlangıç tarihi yok, yalnızca son başvuru. Canlı: **2** bootcamp |
+| **MLH** | ✅ "gri" | Mikroveri. Şartlar "kişisel, ticari olmayan kullanım"a izin veriyor. Canlı: **0** (tümü ABD/Kanada yüz yüze; online hackathon dönemsel) |
+| Devpost | ❌ | Şartlar açıkça yasaklıyor: "automated software … to access, 'scrape,' 'crawl' or 'spider'" |
+| Eventbrite | ❌ | Şartlar okunamadı (JS/404), herkese açık arama API'si yok, TR için değeri düşük |
+| Meetup | ⏸ ertelendi | Şartlar 5.4 yalnızca TİCARİ scraping'i yasaklıyor ("gri"), ama ağır JS ve resmî API Meetup Pro istiyor |
+| Teknofest | ➡️ A5 | Yarışmaların çoğu yazılım dışı (roket, İHA…); başvuru dönemi "haber" olarak daha uygun |
+
+**Teknik notlar:**
+- **Saat dilimleri** (kabul kriteri):
+  - Kommunity yerel saat + `timezone` alanı verir.
+  - GDG, Coderspace ve MLH UTC verir.
+  - ⚠️ Kommunity'nin liste kartındaki saat **UTC** (detay JSON-LD ile doğrulandı); kart kullanılmıyor.
+  - Testler 19:30 TR = 16:30 UTC dönüşümünü doğruluyor.
+- **Coderspace JSON-LD:** Üst düzeyde `url` yok, link `location.url` içinde (canlı denemede yakalanıp düzeltildi).
+  Tüm etkinlikler "online" işaretli, fiziksel olanlar dahil → konum boş bırakılıyor. Yılsız son başvuru tarihi,
+  başlangıçtan önceki en yakın tarih olarak çözülüyor.
+- **Tekrar eleme:** Birçok Türk GDG'si Kommunity'de de yayımlıyor. "DevFest Istanbul 2026" iki kaynaktan tek kayıt
+  olarak birleşiyor (test var).
+- **keywords.yaml (A6 verisi) değişikliği:** `software` listesine `ai`, `ai agent*`, `agentic`, `genai`, `generative ai`,
+  `uretken yapay zeka`, `agent framework*`, `production ready` eklendi.
+  - Neden: "Building Production-Ready Agents…" etkinliği "production" olumsuz kelimesine takılıyordu.
+  - Tek başına "agent" bilinçli olarak eklenmedi ("Sales Agent Stajyeri" hâlâ alakasız).
+- ⚠️ **Gürültü:** Etkinlik kaynaklarında sınıflandırma geniş (A6 kuralı: yalnızca olumsuz kelime + yazılım sinyali yoksa elenir).
+  "Kitap Topluluğu Buluşması", "TOYP Gala Töreni", "ISO 46001 Su Verimliliği" gibi teknoloji dışı Kommunity etkinlikleri
+  85–93 puanla geçiyor. Gerçek kullanımda can sıkarsa etkinliklerde de yazılım/etkinlik kelimesi şartı getirilebilir.
+
 ### Sıradaki iş
 
 1. **Oracle kurulumu + ilk canlı deneme** (kullanıcı tarafı, `docs/ORACLE_KURULUM.md`).
-2. **A4 Etkinlik toplayıcıları:** Kommunity, Meetup, GDG, Coderspace (etkinlikler), Techcareer (etkinlikler; config anahtarı
-   `techcareer`), Devpost. Aynı yöntem: önce robots.txt + şartlar, sonra veri politikası (bkz. A3 tablosu).
-3. **A5'e devredilenler:**
-   - **E-posta alarmı:** Youthall ve Kariyer.net. Bu bot için ayrı bir Gmail hesabıyla bültenlerine abone olunacak.
-   - **Haber:** Ulusal Staj Programı dönem duyuruları (RSS veya haber araması).
+2. **A5 Haber / RSS / e-posta alarmları:**
+   - **E-posta alarmı (Gmail API):** Youthall ve Kariyer.net bültenleri. Bu bot için ayrı bir Gmail hesabı açılacak.
+   - **Haber:** Ulusal Staj Programı dönem duyuruları, Teknofest başvuru dönemleri, RSS kaynakları.
+3. (İsteğe bağlı) Meetup: önce gerçekten gerekip gerekmediğine bakılmalı (Kommunity zaten TR topluluklarının çoğunu kapsıyor).
 
 ## 6. Senden gerekenler (ilk canlı denemeden önce)
 
