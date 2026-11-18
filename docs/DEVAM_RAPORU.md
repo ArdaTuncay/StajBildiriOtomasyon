@@ -1,7 +1,7 @@
 # Devam Raporu: Kaldığımız Yer
 
 > Son güncelleme: 18 Kasım 2026
-> Yeni sohbette bu dosyayı ver ve şunu yaz: **"docs/DEVAM_RAPORU.md'yi oku, kaldığımız yerden (A7) devam et."**
+> Yeni sohbette bu dosyayı ver ve şunu yaz: **"docs/DEVAM_RAPORU.md'yi oku, kaldığımız yerden devam et."**
 
 ---
 
@@ -13,13 +13,13 @@
 | **A6** İşleme hattı | ✅ Bitti | Konum, sınıflandırma, tekrar eleme, puanlama, kullanıcı eşleştirme |
 | **A2** ATS toplayıcıları | ✅ Bitti | Greenhouse ve Lever, 12 doğrulanmış şirket panosu |
 | **A1** Telegram botu | ✅ Bitti | Komutlar, butonlar, sihirbaz, bildirim gönderici, uygulama kurulumu (canlı deneme `.env` bekliyor) |
-| **A7** Zamanlayıcı, sağlık takibi, Docker | 🟡 **Sıradaki iş** | Bitince → **ilk çalışan sürüm (MVP)** |
-| A3 Türk ilan siteleri | ⏳ Bekliyor | Youthall → Kariyer.net → Toptalent → Anbean → Kariyer Kapısı |
+| **A7** Zamanlayıcı, sağlık takibi, Docker | ✅ Bitti | **MVP hazır.** Oracle kurulumu ve ilk canlı deneme bekliyor |
+| A3 Türk ilan siteleri | 🟡 **Sıradaki iş** | Youthall → Kariyer.net → Toptalent → Anbean → Kariyer Kapısı |
 | A4 Etkinlik toplayıcıları | ⏳ Bekliyor | Kommunity, Meetup, GDG, Coderspace, Techcareer, Devpost |
 | A5 Haber / RSS / Gmail | ⏳ Bekliyor | |
 | A8 Test ve kalite / CI | ⏳ Bekliyor | |
 
-**Kod durumu:** 315 test geçiyor (103'ü `tests/bot/`), `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. `git init` yapıldı ama **hiç commit atılmadı.**
+**Kod durumu:** 331 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
 
 ---
 
@@ -69,7 +69,15 @@ src/stajbot/
   bot/handlers.py             komutlar + buton işleyicileri + access_guard; mantık *_text/toggle_* fonksiyonlarında
   bot/notifier.py             Notifier (send_pending / send_digests / send_deadline_reminders / send_admin_alert),
                               RateLimiter, in_quiet_hours
-  bot/app.py                  build_application(settings, db), register_handlers, Türkçe komut menüsü
+  bot/app.py                  build_application(settings, db, on_startup=, on_shutdown=), Türkçe komut menüsü
+  scheduler.py                Scheduler.run_collector (uçtan uca tur) + install(job_queue); alert_on_empty()
+  health.py                   evaluate / check_after_run (3 ardışık hata veya 0 sonuç → uyarı, düzelince bildirim),
+                              source_health (/durum)
+  __main__.py                 bot + zamanlayıcı · --check · --run-once <ad..> · --dry-run · -v
+Dockerfile, docker-compose.yml, .dockerignore, .gitattributes
+deploy/                       oracle-setup.sh (swap + Docker), update.sh, backup.sh
+docs/ORACLE_KURULUM.md        Oracle Always Free adım adım kurulum rehberi
+README.md
 tests/                        conftest (FakeClock, db, http, make_item), models, config, db,
                               collectors/(http, base, ats), pipeline/(normalize, location, classify, dedup, score, run),
                               bot/(conftest: FakeBot + settings, formatting, keyboards, handlers, notifier)
@@ -156,23 +164,42 @@ raw_items = await collector.fetch()   # hata olursa istisna fırlatır (sağlık
 - PTB 22.2+ `RetryAfter.retry_after` için deprecation uyarısı veriyor. `_retry_seconds` hem int hem timedelta'yı
   karşılıyor, yani PTB 23'te de çalışır.
 
-### ⏳ A7: yapılacaklar (bu sırayla)
+### ✅ A7'de yapılanlar (18 Kasım 2026)
 
-1. **`scheduler.py`** (`app.job_queue` üstünde):
-   - Her etkin toplayıcı için `run_repeating(interval=interval_minutes, first=rastgele 5–60 sn)`.
-     Aynı toplayıcının işi üst üste binmesin (çalışıyorsa atla).
-   - Akış: `fetch` → `record_source_run` → `Pipeline().process` → `match_users` → `bot_data["notifier"].send_pending()`.
-   - Ayrıca: `send_pending` için 5 dakikada bir iş (sessiz saat bitince birikenler gitsin), saat başı
-     `send_digests`, her gün 10:00'da `send_deadline_reminders` (`run_daily`, tz = Europe/Istanbul).
-   - `SourceRun.source` olarak toplayıcının `name` değeri kullanılmalı (`/durum` bu adla arıyor).
-2. **`__main__.py`:**
-   - Bayraklar: `--check`, `--run-once <toplayıcı>` (göndermeden sonuçları yazdır), `--dry-run`. Bayrak yoksa bot + zamanlayıcı.
-   - ⚠️ Windows'ta çıktı bir boruya yönlendirilince (`... | tail`) cp1254 kodlaması "✓" karakterinde çöküyor.
-     Başa `sys.stdout.reconfigure(encoding="utf-8")` ekle.
-3. **`health.py`:** 3 ardışık hata veya 3 ardışık 0 sonuç → `notifier.send_admin_alert`. `/durum` için özet
-   (şimdilik `handlers.status_text` yalnızca son çalışmayı gösteriyor).
-4. **`Dockerfile` + `docker-compose.yml`** (`data/` volume, `restart: unless-stopped`, tüm repo kopyalanır) + `README.md`.
-5. **İlk canlı deneme:** `.env` hazır olunca `/start` → izinsiz mesajdan chat ID al → `ADMIN_CHAT_ID` yaz → yeniden başlat.
+- **Zamanlayıcı (PTB JobQueue):**
+
+  | İş | Ne zaman |
+  |---|---|
+  | `collector:<ad>` | `interval_minutes` aralıkla, ilk çalışma 5–60 sn sonra; `max_instances=1` + kendi kilidi |
+  | `send_pending` | 5 dakikada bir |
+  | `digests` | Saat başı (cron, Europe/Istanbul) |
+  | `reminders` | Her gün 10:00 |
+
+  Gerçek JobQueue'ya kurulup sonraki çalışma zamanları doğrulandı.
+- **Tur akışı:** `fetch` → `Pipeline.process` → `match_users` → `record_source_run` → sağlık kontrolü
+  (gerekirse admin uyarısı) → gönderim varsa `send_pending`. Toplayıcı hatası turu düşürmez; FAILED run olarak kaydedilir.
+- **Sağlık:** Uyarı, seri tam 3'e ulaştığında bir kez gider. Seri bitip kaynak düzelince "yeniden çalışıyor ✅" mesajı gider.
+  - ⚠️ **"0 kayıt" alarmı ATS'de kapalı** (`ATSCollector.alert_on_empty = False`). ATS toplayıcıları yalnızca
+    TR staj ilanlarını döndürüyor; sezon dışında 0 sonuç normal (canlı denemede Greenhouse: 0). Hata alarmı açık.
+  - Site toplayıcılarında (A3/A4) varsayılan açık, çünkü orada 0 sonuç genelde "sayfa yapısı değişti" demek.
+    `config.yaml` → `options.alert_on_empty` ile toplayıcı bazında değiştirilebilir.
+- **`--dry-run`** = tüm etkin toplayıcılar için `--run-once`. İkisi de yalnızca `fetch` + `enrich` yapar;
+  DB'ye yazmaz, mesaj göndermez. Bot başlarken admin'e "🚀 StajBot başladı" mesajı gider.
+- Windows cp1254 çökmesi düzeltildi (`_utf8_stdout`).
+- **Docker:**
+  - 2 aşamalı imaj: builder'da wheel'ler hazırlanıyor. Proje paketi kurulmuyor, `PYTHONPATH=/app/src` ile çalışıyor,
+    çünkü `config.DATA_DIR` kaynak konumuna bağlı.
+  - DB, `stajbot-db` volume'unda (`/app/var`). `config.yaml` salt okunur bağlı, değişince `restart` yeter.
+  - `mem_limit: 512m`, log rotasyonu açık.
+  - selectolax, lxml ve rapidfuzz için aarch64 cp312 wheel'leri PyPI'da var (Ampere A1'de derleme gerekmez).
+  - ⚠️ **İmaj henüz hiç derlenmedi**: geliştirme bilgisayarında Docker yok. İlk `docker compose up --build` sunucuda olacak.
+
+### Sıradaki iş
+
+1. **Oracle kurulumu + ilk canlı deneme** (kullanıcı tarafı, `docs/ORACLE_KURULUM.md`). Kabul kriteri:
+   gerçek bildirim gelmesi; bir toplayıcıyı bozunca (ör. `companies.yaml`'a geçersiz slug) admin uyarısı gelmesi.
+2. **A3 Türk ilan siteleri:** Youthall → Kariyer.net → Toptalent → Anbean → Kariyer Kapısı. Her biri için önce
+   robots.txt / kullanım şartları kontrolü ve resmî API / RSS araması.
 
 ## 6. Senden gerekenler (ilk canlı denemeden önce)
 
