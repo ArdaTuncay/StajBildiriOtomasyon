@@ -1,0 +1,31 @@
+name: Canlı kaynak testi
+
+# Etkin toplayıcıları gerçek sitelere karşı çalıştırır (tests/live). Site yapısı değişirse
+# burada kırmızı görünür. Haftalık + elle (Actions → "Canlı kaynak testi" → Run workflow).
+# Not: Lever büyük panolarda yavaş (dakikalar); bu yüzden süre sınırı geniş.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Pazartesi 06:00 UTC (09:00 TR)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - run: python -m pip install -e ".[dev]"
+
+      - name: Canlı testler
+        run: python -m pytest -m live -v -rA --durations=0

@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint + testler
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Bağımlılıklar
+        run: python -m pip install -e ".[dev]"
+
+      - name: ruff format
+        run: python -m ruff format --check .
+
+      - name: ruff check
+        run: python -m ruff check --output-format=github .
+
+      - name: pytest (ağa çıkmaz; canlı testler hariç)
+        run: python -m pytest -q
+
+  docker:
+    name: Docker imajı (amd64) + duman testi
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: İmajı derle
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: stajbot:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: İmaj içinde --check
+        run: docker run --rm stajbot:ci python -m stajbot --check
+
+      - name: docker-compose.yml geçerli mi
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+  docker-arm64:
+    # Oracle Ampere A1 (ARM) için: bağımlılıklar aarch64'te kuruluyor mu? QEMU ile yavaş,
+    # bu yüzden yalnızca main'e push'ta.
+    name: Docker imajı (arm64)
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: arm64 imajını derle
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/arm64
+          load: true
+          tags: stajbot:arm64
+          cache-from: type=gha,scope=arm64
+          cache-to: type=gha,mode=max,scope=arm64
+
+      - name: arm64 imajı içinde --check
+        run: docker run --rm --platform linux/arm64 stajbot:arm64 python -m stajbot --check
