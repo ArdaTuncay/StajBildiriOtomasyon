@@ -49,4 +49,4 @@ collectors:
   # --- Haber / RSS / e-posta (A5) ---
   rss:             { enabled: true, interval_minutes: 120 }    # akışlar: data/feeds.yaml
   # .env'e GMAIL_ADDRESS + GMAIL_APP_PASSWORD yazınca true yap (docs/GMAIL_KURULUM.md)
-  gmail_alerts:    { enabled: false, interval_minutes: 30 }    # options: { days: 3 }
+  gmail_alerts:    { enabled: true,  interval_minutes: 30 }    # options: { days: 3 }
