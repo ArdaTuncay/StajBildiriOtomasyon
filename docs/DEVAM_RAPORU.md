@@ -17,7 +17,7 @@ Kurulumun son iki adımı kaldı (§6 → "Sunucu kurulumu: kalan adımlar").
 | Bağlanma | Bu bilgisayardan: **`ssh stajbot`** (`~/.ssh/config` kısayolu → **port 443**, anahtar `~/.ssh/oracle-stajbot.key`) |
 | Bot | **@ardat_staj_bot**, konteyner `stajbot` Up, `restart: unless-stopped`; 11 toplayıcı zamanlayıcıda |
 | Proje klasörü | sunucuda `~/StajBildiriOtomasyon` (git clone; deploy key salt okunur) |
-| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` **boş** · `GMAIL_*` boş |
+| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` dolu ✅ (18 Kasım) · `GMAIL_*` boş |
 
 ⚠️ **Bu bilgisayarın ağı 22. portu (SSH) engelliyor** (github.com:22'ye bile çıkamıyor). Bu yüzden sunucuda SSH
 ayrıca **443**'ü dinliyor: `/etc/ssh/sshd_config.d/10-stajbot-ports.conf` + iptables kuralı (netfilter-persistent) +
@@ -389,12 +389,12 @@ Diğer kararlar:
 
 ### ⏳ Kalan adımlar (sıradaki sohbet buradan başlar)
 1. **Kullanıcı:** Telegram'da @ardat_staj_bot'a `/start` yaz → bot "Bu bot özel. Chat ID'n: …" der → numarayı Claude'a ver.
-2. **Claude:** `.env`'de `ADMIN_CHAT_ID` ayarla ve botu yeniden başlat:
+2. ✅ (18 Kasım) **Claude:** `.env`'de `ADMIN_CHAT_ID` ayarla ve botu yeniden başlat:
    `ssh stajbot 'cd StajBildiriOtomasyon && sed -i "s/^ADMIN_CHAT_ID=.*/ADMIN_CHAT_ID=<ID>/" .env && docker compose up -d'`
    (`.env` değişince `up -d` konteyneri yeniden oluşturur). "🚀 StajBot başladı" mesajı gelmeli.
 3. **Kullanıcı:** `/start` → sihirbaz (şehir → tür → mod). İlk bildirimleri bekle. `/son` ile son 24 saatteki ilanları görebilir
    (bot ilk açıldığından beri toplananlar veritabanında).
-4. **Günlük yedek:** sunucuda `crontab -e` →
+4. ✅ (18 Kasım, ilk yedek alındı) **Günlük yedek:** sunucuda `crontab -e` →
    `30 4 * * * cd ~/StajBildiriOtomasyon && bash deploy/backup.sh >/dev/null 2>&1`
 5. **Gmail alarmları** (isteğe bağlı): `docs/GMAIL_KURULUM.md`, sonra `config.yaml` → `gmail_alerts.enabled: true` ve
    `git pull` + `docker compose up -d` (config.yaml sunucuda salt okunur bağlı; değişince `docker compose restart` yeter).
