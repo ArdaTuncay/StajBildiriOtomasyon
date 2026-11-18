@@ -16,10 +16,10 @@
 | **A7** Zamanlayıcı, sağlık takibi, Docker | ✅ Bitti | **MVP hazır.** Oracle kurulumu ve ilk canlı deneme bekliyor |
 | **A3** Türk ilan siteleri | ✅ Bitti | Toptalent, Techcareer, Anbean Kampüs. Youthall ve Kariyer.net kullanılamıyor (bkz. §5) |
 | **A4** Etkinlik toplayıcıları | ✅ Bitti | Kommunity, GDG, Coderspace, Techcareer, MLH. Devpost kullanılamıyor, Meetup ertelendi (bkz. §5) |
-| A5 Haber / RSS / Gmail | 🟡 **Sıradaki iş** | |
-| A8 Test ve kalite / CI | ⏳ Bekliyor | |
+| **A5** Haber / RSS / Gmail | ✅ Bitti | 7 RSS akışı; Gmail alarmları IMAP ile (kullanıcının Gmail kurulumu bekliyor) | |
+| A8 Test ve kalite / CI | 🟡 **Sıradaki iş** | |
 
-**Kod durumu:** 378 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
+**Kod durumu:** 395 test geçiyor, `ruff check` ve `ruff format` temiz, yarım kalan dosya yok. Kod GitHub'da: https://github.com/ArdaTuncay/StajBildiriOtomasyon (özel repo, dal `main`). Her adım ayrı commit'lerle gönderiliyor.
 
 ---
 
@@ -93,6 +93,13 @@ src/stajbot/collectors/events/
   techcareer.py               /events __NEXT_DATA__ openEvents; ad "techcareer", kaynak "techcareer:events"
   mlh.py                      schema.org mikroveri; yalnızca online/hibrit veya TR
 tests/fixtures/events/        Kommunity JSON'ları, GDG/Coderspace/Techcareer/MLH HTML'leri
+data/feeds.yaml               7 RSS akışı + akış başına `hint` ve `require` filtresi + alınmayan akışların gerekçeleri
+src/stajbot/collectors/news/
+  rss.py                      Feed, load_feeds, RSSCollector (max_age_days=30, bozuk akış turu düşürmez)
+  email_parsers.py            SenderRule (linkedin/kariyernet/youthall/indeed), parse_alert_email; takip linki çözme
+  gmail_alerts.py             IMAP (salt okunur, BODY.PEEK, son 3 gün); imap_factory/credentials enjekte edilebilir
+docs/GMAIL_KURULUM.md         öğrenci dostu kurulum: ayrı hesap, 2FA, uygulama şifresi, filtreyle yönlendirme
+tests/fixtures/news/          RSS/Atom akışları + .eml alarm e-postaları (LinkedIn, Kariyer.net, Youthall, yönlendirilmiş)
 README.md
 tests/                        conftest (FakeClock, db, http, make_item), models, config, db,
                               collectors/(http, base, ats), pipeline/(normalize, location, classify, dedup, score, run),
@@ -275,13 +282,44 @@ yazılıyor ki uzun dönem tespiti çalışsın.
   "Kitap Topluluğu Buluşması", "TOYP Gala Töreni", "ISO 46001 Su Verimliliği" gibi teknoloji dışı Kommunity etkinlikleri
   85–93 puanla geçiyor. Gerçek kullanımda can sıkarsa etkinliklerde de yazılım/etkinlik kelimesi şartı getirilebilir.
 
+### ✅ A5'te yapılanlar (18 Kasım 2026)
+
+**RSS (7 akış; kabul kriteri 5):** Kariyer Kapısı (kamu ilanları, `hint: none`), TÜBİTAK, Egirişim, ShiftDelete,
+Medium #staj, Medium #stajyer, Huawei Student Developers Türkiye.
+- Genel akışlarda `require` filtresi var (staj, burs, hackathon, başvuru…).
+- Canlı deneme: 10 öğe geçti. Örneğin "2247-C STAR Stajyer Araştırmacı Burs Programı çağrısı açıldı" haber olarak geldi.
+- **Alınmayanlar:**
+  - Google News RSS: robots.txt `/rss`'i kapatıyor.
+  - Webrazzi: `Disallow: /feed/`.
+  - Youthall ve Toptalent blogları: sözleşme ve robots nedeniyle.
+  - Coderspace, Kodluyoruz, Patika, Techcareer, BTK, Teknofest, İŞKUR: RSS yok.
+
+**Gmail:** Kartta Gmail API + OAuth vardı. **IMAP + uygulama şifresi** seçildi. Gerekçe (docs/GMAIL_KURULUM.md sonunda):
+- Google Cloud kurulumu gerekmiyor.
+- "Testing" modundaki OAuth token'ı 7 günde düşüyor; IMAP'te böyle bir süre yok.
+- Bağımlılık eklenmiyor.
+
+Diğer kararlar:
+- Gelen kutusu salt okunur açılıyor; **etiket eklenmiyor**. Her tur son 3 günü okuyor, tekrarları fingerprint eliyor.
+  Böylece toplayıcı yan etkisiz kalıyor (kartta "etiket koy" vardı).
+- LinkedIn sözleşmesi ikinci/sahte hesabı yasakladığı için rehber, kullanıcının kendi hesaplarındaki alarmları
+  **Gmail filtresiyle bot adresine yönlendirmeyi** öneriyor.
+- ⚠️ E-posta ayrıştırıcıları, sitelerin herkese açık ilan adresi kalıplarına ve tipik bülten düzenine göre yazıldı.
+  Gerçek alarm e-postası henüz görülmedi. İlk e-postalar gelince `.eml` örnekleriyle doğrulanmalı.
+
+**Sözleşme ve veri değişiklikleri:**
+- `config.py` → `EnvSettings`: `gmail_address`, `gmail_app_password` eklendi (A0 dosyası; isteğe bağlı alanlar,
+  geriye uyumlu). `.env.example` güncellendi.
+- `keywords.yaml` negative: `kontrolor*`, `giris sinavi` eklendi. Neden: "Stajyer Hazine Kontrolörlüğü Giriş Sınavı"
+  bir kamu kadrosu, staj değil.
+
 ### Sıradaki iş
 
-1. **Oracle kurulumu + ilk canlı deneme** (kullanıcı tarafı, `docs/ORACLE_KURULUM.md`).
-2. **A5 Haber / RSS / e-posta alarmları:**
-   - **E-posta alarmı (Gmail API):** Youthall ve Kariyer.net bültenleri. Bu bot için ayrı bir Gmail hesabı açılacak.
-   - **Haber:** Ulusal Staj Programı dönem duyuruları, Teknofest başvuru dönemleri, RSS kaynakları.
-3. (İsteğe bağlı) Meetup: önce gerçekten gerekip gerekmediğine bakılmalı (Kommunity zaten TR topluluklarının çoğunu kapsıyor).
+1. **Kullanıcı:** Oracle kurulumu (`docs/ORACLE_KURULUM.md`) ve Gmail kurulumu (`docs/GMAIL_KURULUM.md`), sonra ilk canlı deneme.
+2. **İlk gerçek alarm e-postaları gelince:** `.eml` örneklerini `tests/fixtures/news/` altına ekle, ayrıştırıcıları doğrula.
+3. **A8 Test ve kalite:** GitHub Actions CI (pytest + ruff), `docs/RAPOR.md` §5.5/§6.2'yi bu rapora göre güncelleme,
+   uçtan uca duman testi.
+4. **Gerçek kullanımdan sonra** gürültü ayarı: etkinlik ve genel staj ilanları (bkz. A3/A4 notları).
 
 ## 6. Senden gerekenler (ilk canlı denemeden önce)
 

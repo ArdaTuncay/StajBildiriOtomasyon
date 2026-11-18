@@ -21,6 +21,11 @@ Güncel durum: [docs/DEVAM_RAPORU.md](docs/DEVAM_RAPORU.md)
 4. **Chat ID'ni bilmiyorsan** boş bırak. Botu çalıştırıp `/start` yazınca bot sana ID'ni söyler. Onu
    `ADMIN_CHAT_ID=` satırına yazıp botu yeniden başlat. Başka kişilere izin vermek için `ALLOWED_CHAT_IDS=111,222`.
 
+### İsteğe bağlı: e-posta iş alarmları
+
+Youthall, Kariyer.net ve LinkedIn ilanları doğrudan okunamıyor, ama iş alarmı e-postaları bota yönlendirilebilir.
+Adım adım rehber: **[docs/GMAIL_KURULUM.md](docs/GMAIL_KURULUM.md)** (ayrı Gmail hesabı + uygulama şifresi, ~20 dk).
+
 ## 2. Sunucuya kur (önerilen: Oracle Cloud Always Free)
 
 Adım adım rehber: **[docs/ORACLE_KURULUM.md](docs/ORACLE_KURULUM.md)**. Kısaca:
