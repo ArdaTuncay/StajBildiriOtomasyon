@@ -27,6 +27,12 @@ Toplam süre yaklaşık 30–45 dakika. Kurulumdan sonra bilgisayarını kapatsa
 2. **Home Region** seçimi kalıcıdır ve sonradan değiştirilemez. Türkiye'ye yakın olarak *Germany Central
    (Frankfurt)* veya *Netherlands Northwest (Amsterdam)* iyi seçeneklerdir.
 
+### Kayıtta yaşanabilecekler (18 Kasım 2026 deneyimi)
+- **Kart doğrulandıktan sonra beyaz ekran:** Hesap oluşmamış olabilir. https://cloud.oracle.com'da hesap adını
+  dene; "That name didn't work" derse kaydı **başka bir tarayıcının gizli penceresinde**, reklam engelleyici ve
+  VPN kapalıyken yeniden yap. Son düğmeye bir kez bas, "Hesabınız ayarlanırken lütfen bekleyin…" ekranında bekle.
+- **Girişte "Geçersiz kullanıcı adı veya parola":** Kullanıcı adı **hesap adı değil, e-posta adresidir**.
+
 ## 2. Sunucuyu oluştur
 
 **Compute → Instances → Create instance**
@@ -36,7 +42,7 @@ Toplam süre yaklaşık 30–45 dakika. Kurulumdan sonra bilgisayarını kapatsa
 | Name | `stajbot` |
 | Image | **Canonical Ubuntu 24.04** (Change image ile seç) |
 | Shape | **Ampere → VM.Standard.A1.Flex**, 1 OCPU + 6 GB RAM (fazlasıyla yeter) |
-| Shape, A1 "Out of capacity" hatası verirse | **AMD → VM.Standard.E2.1.Micro** (1 GB RAM; kurulum betiği swap ekler) |
+| Shape, A1 "Out of capacity" hatası verirse | Önce AD-2 ve AD-3'ü dene; olmazsa **Specialty and previous generation → VM.Standard.E2.1.Micro** (1 GB RAM; kurulum betiği swap ekler). ⚠️ **`VM.Standard.E2.1` ÜCRETLİDİR**; adın sonunda **.Micro** ve "Always Free-eligible" etiketi olmalı. Micro gri görünüyorsa imaj ARM (aarch64) kalmıştır: önce Image'ı aarch64 olmayan Ubuntu 24.04 sürümüne çevir |
 | Networking | Varsayılan VCN + **public IPv4 adresi ata** |
 | SSH keys | **Generate a key pair for me** → *Save private key* (`ssh-key-....key` dosyasını sakla!) |
 
@@ -44,6 +50,9 @@ Toplam süre yaklaşık 30–45 dakika. Kurulumdan sonra bilgisayarını kapatsa
 
 > Gelen bağlantı için ek port açmaya gerek yok. Bot Telegram'a kendisi bağlanıyor (long polling).
 > Yalnızca varsayılan SSH (22) açık kalır.
+
+**Public IP "-" görünüyorsa** (oluştururken atanmadıysa): Instance → **Networking** → Attached VNICs → VNIC'e tıkla →
+**IP administration** → birincil özel IP satırında **⋮ → Edit → Public IP type: Ephemeral public IP → Update**.
 
 ## 3. Sunucuya bağlan (Windows PowerShell)
 
@@ -131,6 +140,32 @@ docker compose start
 ```
 
 ## Sorun giderme
+
+- **`ssh: connect to host … port 22: Connection timed out`**: Önce bulunduğun ağ 22'yi engelliyor mu bak:
+  `Test-NetConnection github.com -Port 22`. Bu da başarısızsa (okul, yurt ya da şirket ağı) SSH'ı **443**'te de aç:
+  1. Oracle konsolu → **Developer tools → Cloud Shell** → Menu → Upload ile private key'i yükle.
+  2. Cloud Shell'de:
+     ```bash
+     chmod 600 ~/oracle-stajbot.key
+     ssh -i ~/oracle-stajbot.key ubuntu@<IP> 'sudo bash -s' <<'EOF'
+     printf "Port 22
+Port 443
+" > /etc/ssh/sshd_config.d/10-stajbot-ports.conf
+     sshd -t && systemctl daemon-reload && (systemctl restart ssh.socket || true) && systemctl restart ssh
+     iptables -C INPUT -p tcp --dport 443 -m state --state NEW -j ACCEPT 2>/dev/null        || iptables -I INPUT 1 -p tcp --dport 443 -m state --state NEW -j ACCEPT
+     netfilter-persistent save
+     EOF
+     ```
+  3. **Networking → VCN → Default Security List → Add Ingress Rules:** `0.0.0.0/0`, TCP, port `443`.
+  4. Bilgisayarında `~/.ssh/config`:
+     ```
+     Host stajbot
+         HostName <IP>
+         User ubuntu
+         Port 443
+         IdentityFile ~/.ssh/oracle-stajbot.key
+     ```
+     Sonra `ssh stajbot` ile bağlanabilirsin.
 
 - **`permission denied ... docker.sock`**: Kurulumdan sonra oturumu kapatıp yeniden bağlanmadın.
 - **Bot yanıt vermiyor**: `docker compose logs --tail 50`. `TELEGRAM_BOT_TOKEN` hatalıysa `InvalidToken` görürsün.

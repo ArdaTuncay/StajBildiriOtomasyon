@@ -5,6 +5,26 @@
 
 ---
 
+## 0. ŞU AN NEREDEYİZ (önce bunu oku)
+
+**Kod tamam (A0–A8). Bot Oracle sunucusunda ÇALIŞIYOR, ama henüz kimseye bildirim göndermiyor.**
+Kurulumun son iki adımı kaldı (§6 → "Sunucu kurulumu: kalan adımlar").
+
+| | |
+|---|---|
+| Sunucu | Oracle Cloud Always Free, **VM.Standard.E2.1.Micro** (x86, 1 GB RAM + 2 GB swap), Ubuntu 24.04, Frankfurt AD-1 |
+| Genel IP | `79.76.105.3` (ephemeral) |
+| Bağlanma | Bu bilgisayardan: **`ssh stajbot`** (`~/.ssh/config` kısayolu → **port 443**, anahtar `~/.ssh/oracle-stajbot.key`) |
+| Bot | **@ardat_staj_bot**, konteyner `stajbot` Up, `restart: unless-stopped`; 11 toplayıcı zamanlayıcıda |
+| Proje klasörü | sunucuda `~/StajBildiriOtomasyon` (git clone; deploy key salt okunur) |
+| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` **boş** · `GMAIL_*` boş |
+
+⚠️ **Bu bilgisayarın ağı 22. portu (SSH) engelliyor** (github.com:22'ye bile çıkamıyor). Bu yüzden sunucuda SSH
+ayrıca **443**'ü dinliyor: `/etc/ssh/sshd_config.d/10-stajbot-ports.conf` + iptables kuralı (netfilter-persistent) +
+Oracle güvenlik listesinde TCP 443 ingress. 22 de açık (Oracle Cloud Shell'den bağlanmak için).
+
+---
+
 ## 1. Kısa durum
 
 | Faz / Görev | Durum | Not |
@@ -354,12 +374,40 @@ Diğer kararlar:
 3. **Gerçek kullanımdan sonra:** gürültü ayarı (etkinlikler, alanı belirsiz staj ilanları; bkz. A3/A4 notları).
 4. `docs/RAPOR.md` §5.5 (fingerprint) ve §6.2 (ATS listesi) bu rapora göre güncellenmeli.
 
-## 6. Senden gerekenler (ilk canlı denemeden önce)
+## 6. Sunucu kurulumu: yapılanlar ve kalan adımlar (18 Kasım 2026)
 
-1. Telegram'da **@BotFather** → `/newbot` → token'ı al.
-2. `.env.example` dosyasını `.env` olarak kopyala ve `TELEGRAM_BOT_TOKEN=` satırını doldur.
-3. Chat ID'yi bilmiyorsan boş bırak. Bot ilk mesajında sana ID'ni söyleyecek; sonra `ADMIN_CHAT_ID` olarak yazarsın.
-4. İstersen `config.yaml` → `default_cities` listesini kendi şehirlerinle değiştir.
+### ✅ Yapılanlar
+1. Oracle hesabı (tenancy `ardatuncay`, home region Germany Central/Frankfurt).
+2. Sunucu: E2.1.Micro, Ubuntu 24.04. Ampere A1 Frankfurt'un 3 AD'sinde de "Out of capacity" verdi.
+3. Genel IP sonradan atandı (oluştururken atanmamıştı): VNIC → IP administration → Ephemeral public IP.
+4. SSH 443 (yukarıdaki not). `ssh stajbot` kısayolu bu bilgisayarda.
+5. GitHub deploy key (salt okunur, adı "oracle-stajbot (salt okunur)") → repo sunucuya klonlandı.
+6. `deploy/oracle-setup.sh`: Europe/Istanbul, 2 GB swap, Docker 29.10 + Compose v5.8, unattended-upgrades.
+7. `docker compose build` sunucuda başarılı; konteyner içinde `--check` ✅.
+8. Kullanıcı token'ı `.env`'ye kendisi yazdı (değer hiçbir yerde loglanmadı), `docker compose up -d` →
+   log: `bot hazır: @ardat_staj_bot · 11 toplayıcı`.
+
+### ⏳ Kalan adımlar (sıradaki sohbet buradan başlar)
+1. **Kullanıcı:** Telegram'da @ardat_staj_bot'a `/start` yaz → bot "Bu bot özel. Chat ID'n: …" der → numarayı Claude'a ver.
+2. **Claude:** `.env`'de `ADMIN_CHAT_ID` ayarla ve botu yeniden başlat:
+   `ssh stajbot 'cd StajBildiriOtomasyon && sed -i "s/^ADMIN_CHAT_ID=.*/ADMIN_CHAT_ID=<ID>/" .env && docker compose up -d'`
+   (`.env` değişince `up -d` konteyneri yeniden oluşturur). "🚀 StajBot başladı" mesajı gelmeli.
+3. **Kullanıcı:** `/start` → sihirbaz (şehir → tür → mod). İlk bildirimleri bekle. `/son` ile son 24 saatteki ilanları görebilir
+   (bot ilk açıldığından beri toplananlar veritabanında).
+4. **Günlük yedek:** sunucuda `crontab -e` →
+   `30 4 * * * cd ~/StajBildiriOtomasyon && bash deploy/backup.sh >/dev/null 2>&1`
+5. **Gmail alarmları** (isteğe bağlı): `docs/GMAIL_KURULUM.md`, sonra `config.yaml` → `gmail_alerts.enabled: true` ve
+   `git pull` + `docker compose up -d` (config.yaml sunucuda salt okunur bağlı; değişince `docker compose restart` yeter).
+6. Birkaç gün sonra **gürültü ayarı** (bkz. §5 A3/A4 notları) ve ilk gerçek alarm e-postalarıyla ayrıştırıcı doğrulaması.
+7. ⚠️ **Oracle boşta kalan sunucuyu geri alabilir** (Always Free, 7 gün düşük kullanım). Sunucu kaybolursa yedekten
+   yeniden kurulum: `docs/ORACLE_KURULUM.md`. Tekrarlarsa hesabı Pay As You Go'ya yükseltmek önerilir (bütçe uyarısıyla).
+
+### Sunucuda işe yarar komutlar (bu bilgisayardan)
+```bash
+ssh stajbot 'cd StajBildiriOtomasyon && docker compose logs --tail 50'      # loglar
+ssh stajbot 'cd StajBildiriOtomasyon && docker compose ps'                  # durum
+ssh stajbot 'cd StajBildiriOtomasyon && bash deploy/update.sh'              # GitHub'daki son sürüme güncelle
+```
 
 ---
 
