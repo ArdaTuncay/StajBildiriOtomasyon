@@ -17,8 +17,8 @@ def test_loads_project_config_yaml():
     settings = load_settings(PROJECT_ROOT / "config.yaml", env_file=None)
     assert "İstanbul" in settings.app.default_cities
     assert settings.app.http.max_attempts >= 1
-    assert "youthall" in settings.app.collectors
-    assert settings.collector("youthall").interval_minutes == 120
+    assert "toptalent" in settings.app.collectors
+    assert settings.collector("toptalent").interval_minutes == 360
     # tanımsız toplayıcı varsayılan olarak kapalıdır
     assert settings.collector("yok_boyle_bir_sey").enabled is False
 
