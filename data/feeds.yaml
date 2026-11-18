@@ -1,0 +1,81 @@
+# RSS/Atom akışları (A5, collectors/news/rss.py). Kontrol: 2026-11-18, robots.txt'e uygun.
+#
+# Alanlar:
+#   id       benzersiz kısa ad → kaynak "rss:<id>"
+#   url      akış adresi
+#   name     kullanıcıya görünen ad
+#   hint     news | none  (none: türüne sınıflandırıcı karar verir; staj ilanı da çıkabilen akışlar)
+#   require  (isteğe bağlı) başlık+özette en az biri geçmeli; tr_fold eşleşmesi, "staj*" = önek.
+#            Genel akışlarda gürültüyü keser.
+#
+# Değerlendirilip ALINMAYANLAR:
+#   - Google News RSS araması: robots.txt /rss yolunu kapatıyor.
+#   - Webrazzi: robots.txt "Disallow: /feed/".
+#   - Youthall / Toptalent blogları: Youthall sözleşmesi botları yasaklıyor; Toptalent robots */feed/ kapalı.
+#   - Coderspace, Kodluyoruz, Patika, Techcareer, BTK Akademi, Teknofest, İŞKUR: RSS yok (404).
+
+common_opportunity_words: &opportunity
+  - staj*
+  - stajyer*
+  - intern*
+  - hackathon*
+  - ideathon*
+  - datathon*
+  - bootcamp*
+  - yetenek program*
+  - genc yetenek*
+  - kariyer gun*
+  - kariyer fuar*
+  - burs*
+  - yarisma*
+  - basvurular*
+  - basvuru*
+  - teknofest
+
+feeds:
+  - id: kariyerkapisi
+    name: Kariyer Kapısı
+    url: https://kariyerkapisi.gov.tr/rss
+    hint: none
+    # Akış "Kamu İşe Alım" ilanları (sözleşmeli personel, sınav duyurusu…); yalnızca ilgili olanlar
+    require: [staj*, stajyer*, bilisim*, bilgi islem*, bilgi teknoloji*, yazilim*, yapay zeka,
+              siber*, bilgisayar muhendis*, ulusal staj]
+
+  - id: tubitak
+    name: TÜBİTAK
+    url: https://www.tubitak.gov.tr/tr/rss.xml
+    hint: news
+    # Çağrıların çoğu KOBİ/öğretmen/araştırmacı programları; öğrenciye uygun olanlar
+    require: [2209*, 2242*, 2204*, lisans ogrenci*, universite ogrenci*, ogrenci*, burs*, staj*,
+              yarisma*, teknofest]
+
+  - id: egirisim
+    name: Egirişim
+    url: https://egirisim.com/feed/
+    hint: news
+    require: *opportunity
+
+  - id: shiftdelete
+    name: ShiftDelete.Net
+    url: https://shiftdelete.net/feed
+    hint: news
+    require: *opportunity
+
+  - id: medium-staj
+    name: Medium #staj
+    url: https://medium.com/feed/tag/staj
+    hint: news
+    # Çoğu kişisel deneyim yazısı; yalnızca duyuru/fırsat içerenler
+    require: [basvuru*, ilan*, firsat*, program*, acildi, hackathon*, bootcamp*, burs*]
+
+  - id: medium-stajyer
+    name: Medium #stajyer
+    url: https://medium.com/feed/tag/stajyer
+    hint: news
+    require: [basvuru*, ilan*, firsat*, program*, acildi, hackathon*, bootcamp*, burs*]
+
+  - id: hsd-turkiye
+    name: Huawei Student Developers Türkiye
+    url: https://medium.com/feed/huawei-student-developers-turkiye
+    hint: news
+    require: *opportunity

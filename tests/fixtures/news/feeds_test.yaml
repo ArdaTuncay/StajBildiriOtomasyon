@@ -1,0 +1,8 @@
+feeds:
+  - {id: kariyerkapisi, name: Kariyer Kapısı, url: "https://feeds.example.com/kk.xml", hint: none,
+     require: [staj*, stajyer*, yazilim*]}
+  - {id: tubitak, name: TÜBİTAK, url: "https://feeds.example.com/tubitak.xml", hint: news,
+     require: [2209*, burs*, staj*]}
+  - {id: blog, name: Örnek Blog, url: "https://feeds.example.com/atom.xml", hint: news,
+     require: [hackathon*]}
+  - {id: bozuk, name: Bozuk Akış, url: "https://feeds.example.com/bozuk.xml"}

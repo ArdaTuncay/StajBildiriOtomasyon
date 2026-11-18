@@ -61,10 +61,20 @@ class EnvSettings(BaseSettings):
     allowed_chat_ids: str = ""  # virgülle ayrılmış chat ID listesi
     database_url: str = "sqlite+aiosqlite:///data/stajbot.db"
     anthropic_api_key: SecretStr | None = None
+    # A5: bot için açılmış ayrı Gmail hesabı (IMAP + uygulama şifresi, docs/GMAIL_KURULUM.md)
+    gmail_address: str | None = None
+    gmail_app_password: SecretStr | None = None
     config_path: Path = Path("config.yaml")
     log_level: str = "INFO"
 
-    @field_validator("admin_chat_id", "telegram_bot_token", "anthropic_api_key", mode="before")
+    @field_validator(
+        "admin_chat_id",
+        "telegram_bot_token",
+        "anthropic_api_key",
+        "gmail_address",
+        "gmail_app_password",
+        mode="before",
+    )
     @classmethod
     def _empty_to_none(cls, v: Any) -> Any:
         return None if isinstance(v, str) and not v.strip() else v

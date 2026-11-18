@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Örnek Topluluk Blogu</title><id>urn:ornek</id><updated>2026-11-17T10:00:00Z</updated>
+  <entry><title>Yapay Zeka Hackathonu başvuruları açıldı</title><id>urn:ornek:1</id>
+    <link href="https://blog.example.com/yz-hackathon"/><updated>2026-11-17T10:00:00Z</updated>
+    <summary>İstanbul'da 48 saatlik hackathon.</summary></entry>
+  <entry><title>Kahve önerilerimiz</title><id>urn:ornek:2</id>
+    <link href="https://blog.example.com/kahve"/><updated>2026-11-16T10:00:00Z</updated><summary>Kahve.</summary></entry>
+</feed>

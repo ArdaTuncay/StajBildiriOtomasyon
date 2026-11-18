@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- kariyerkapisi.gov.tr/rss yapısından sadeleştirildi (2026-11-18) -->
+<rss version="2.0"><channel>
+<title>Kariyer Kapısı - Kamu İşe Alım</title><link>https://kariyerkapisi.gov.tr</link><description>Kamu İşe Alım İlanları</description>
+<item><title>TÜRKİYE İSTATİSTİK KURUMU - Bilgi İşlem Stajyeri Alımı (Yazılım Geliştirme)</title>
+<link>https://kariyerkapisi.gov.tr/IlanDetay?i=11111111-1111-1111-1111-111111111111</link>
+<description>&lt;p&gt;Ankara merkezde yazılım geliştirme alanında stajyer alınacaktır.&lt;/p&gt;</description>
+<guid>11111111-1111-1111-1111-111111111111</guid><pubDate>Tue, 17 Nov 2026 09:00:00 +0300</pubDate></item>
+<item><title>DOKUZ EYLÜL ÜNİVERSİTESİ REKTÖRLÜĞÜ - SÖZLEŞMELİ PERSONEL İLANI</title>
+<link>https://kariyerkapisi.gov.tr/IlanDetay?i=51fd7921-cfbe-482f-8e2f-b8a569a605d0</link>
+<description>Hemşire ve tekniker alımı</description><guid>51fd7921</guid><pubDate>Tue, 03 Nov 2026 09:00:00 +0300</pubDate></item>
+<item><title>KAMU KURUMU - Yazılım Stajyeri (eski ilan)</title>
+<link>https://kariyerkapisi.gov.tr/IlanDetay?i=22222222-old</link>
+<description>Eski</description><guid>22222222-old</guid><pubDate>Mon, 03 Mar 2025 09:00:00 +0300</pubDate></item>
+<item><title></title><link>https://kariyerkapisi.gov.tr/IlanDetay?i=bos-baslik</link></item>
+</channel></rss>
