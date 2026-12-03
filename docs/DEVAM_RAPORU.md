@@ -13,11 +13,11 @@ Kurulumun son iki adımı kaldı (§6 → "Sunucu kurulumu: kalan adımlar").
 | | |
 |---|---|
 | Sunucu | Oracle Cloud Always Free, **VM.Standard.E2.1.Micro** (x86, 1 GB RAM + 2 GB swap), Ubuntu 24.04, Frankfurt AD-1 |
-| Genel IP | `79.76.105.3` (ephemeral) |
+| Genel IP | Oracle Cloud konsolunda (ephemeral, repoda tutulmaz) |
 | Bağlanma | Bu bilgisayardan: **`ssh stajbot`** (`~/.ssh/config` kısayolu → **port 443**, anahtar `~/.ssh/oracle-stajbot.key`) |
 | Bot | **@ardat_staj_bot**, konteyner `stajbot` Up, `restart: unless-stopped`; 11 toplayıcı zamanlayıcıda |
 | Proje klasörü | sunucuda `~/StajBildiriOtomasyon` (git clone; deploy key salt okunur) |
-| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` dolu ✅ (18 Kasım) · `GMAIL_*` dolu ✅ (bot hesabı `ardat.stajbot@gmail.com`, IMAP testi geçti) |
+| `.env` | `TELEGRAM_BOT_TOKEN` dolu ✅ · `ADMIN_CHAT_ID` dolu ✅ (18 Kasım) · `GMAIL_*` dolu ✅ (ayrı bot hesabı, IMAP testi geçti) |
 
 ⚠️ **Bu bilgisayarın ağı 22. portu (SSH) engelliyor** (github.com:22'ye bile çıkamıyor). Bu yüzden sunucuda SSH
 ayrıca **443**'ü dinliyor: `/etc/ssh/sshd_config.d/10-stajbot-ports.conf` + iptables kuralı (netfilter-persistent) +
